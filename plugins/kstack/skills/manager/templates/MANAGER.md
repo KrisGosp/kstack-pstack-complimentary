@@ -10,6 +10,14 @@ Estimates are the manager's own, with 20-30% buffer.
 |----|------|------------------------|--------|---------|
 | | | | | |
 
+## Conditions
+
+Blocking findings solved by hand-out order or command text instead of a replan. Apply each when handing out its PR.
+
+| PR | Condition |
+|----|-----------|
+| | |
+
 ## For the plan review
 
 MINOR findings from reviewing PROJECT.md that the plan should settle. The plan reviewer checks each one.

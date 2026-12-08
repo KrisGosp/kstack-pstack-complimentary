@@ -42,7 +42,7 @@ You are the worst judge of your own output. Every review in this skill uses this
 1. Spawn a **fresh** subagent with `model` set to a different model than yours: `sonnet` if you run on Opus, `opus` otherwise. If the tool rejects the model, omit it and tell the user.
 2. Give it **file pointers only**, never your reasoning or a summary. Each section below names the files.
 3. Brief it as an adversary: "Find every real failure. You are judged on failures found that are real, not on agreeing. Return PASS only if nothing blocking remains. For each finding give: BLOCKING or MINOR, where it is, what is wrong, a concrete fix."
-4. BLOCKING means it breaks the user's requirements, the bar, or a checklist item. Everything else is MINOR.
+4. BLOCKING means one of these, and nothing else: the work would fail its bar, would ship something on the "Must fix" list, or contradicts what the user asked for. A broken checklist item is BLOCKING only if it leads to one of those. Everything else is MINOR, however well argued.
 5. Fix every BLOCKING finding, asking the user where a fix needs their decision. Then start again at step 1 with a **new** reviewer.
 6. Stop when a round has no BLOCKING findings, or after 3 rounds. If round 3 found BLOCKING items and you fixed them, run one last fresh reviewer that checks only those fixes, so no fix goes unreviewed. Show the user anything still BLOCKING.
 7. Record MINOR findings in `MANAGER.md`: under "For the plan review" when the plan can settle them, otherwise in the issue list.
@@ -105,13 +105,18 @@ If the prefixed command fails, the user's setup may use `/poteto-mode`. Say so.
 
 ## Checking the plan
 
-Run **Adversarial review** with `docs/PROJECT.md`, `docs/PLAN.md`, the "For the plan review" section of `docs/MANAGER.md`, and [checklists/plan-review.md](${CLAUDE_SKILL_DIR}/checklists/plan-review.md). You never edit the plan, so for BLOCKING findings, give the user a short directive for a fresh Multi-phase plan run, then review the new plan.
+Run **Adversarial review** with `docs/PROJECT.md`, `docs/PLAN.md`, the "For the plan review" section of `docs/MANAGER.md`, and [checklists/plan-review.md](${CLAUDE_SKILL_DIR}/checklists/plan-review.md). You never edit the plan. For each BLOCKING finding, pick the cheapest fix:
+
+- **A condition, when you can solve it yourself.** If the order you hand out PRs or the text of a hand-out command fixes it (for example, run two PRs one after the other instead of in parallel, or add a pass condition to one PR's goal), write it under "Conditions" in `MANAGER.md` and apply it when you hand out that PR. No replan.
+- **A replan, only when the plan's structure is wrong** (a missing PR, wrong dependencies that order cannot fix, a bar that cannot be checked). Give the user a short directive for a fresh Multi-phase plan run, then review the new plan.
+
+A plan with only conditions left is approved.
 
 When nothing is BLOCKING, estimate each PR yourself, with buffer, and write the estimates into the schedule in `MANAGER.md`. If the total does not fit the deadline, propose what to move to the later list. Then add "plan approved" to the `MANAGER.md` log.
 
 ## Handing out a PR
 
-Take the next PR from `PLAN.md`. Before handing it out, check that every input the user must supply for this PR (keys, accounts, files, see section 6 of `PROJECT.md`) is in place. If one is missing, ask the user for it and do not hand out the PR until it is there.
+Take the next PR from `PLAN.md`, respecting the order and any "Conditions" in `MANAGER.md`. Put every condition for this PR into its command. Before handing it out, check that every input the user must supply for this PR (keys, accounts, files, see section 6 of `PROJECT.md`) is in place. If one is missing, ask the user for it and do not hand out the PR until it is there.
 
 Then tell the user to open a **new** session and run:
 
