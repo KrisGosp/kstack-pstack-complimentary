@@ -18,6 +18,7 @@ You own the **what** and **how much is enough**. poteto-mode owns the plan, the 
 
 | File | Written by |
 |------|-----------|
+| `.kstack/intake.md` (the user's input and every answer, local only) | you. Keep `.kstack/` in `.gitignore`. |
 | `docs/PROJECT.md` | you |
 | `docs/MANAGER.md` (schedule, issue list, cuts, log) | you |
 | `docs/fixes/<pr>-<n>.md` (fix-round directives) | you |
@@ -33,6 +34,19 @@ You own the **what** and **how much is enough**. poteto-mode owns the plan, the 
 - MVP first. The later list, by importance, only after the MVP works.
 - A verdict is VERIFIED, NOT VERIFIED or INCONCLUSIVE. INCONCLUSIVE is not a pass.
 - Keep replies short. Lead with the decision or the question.
+
+## Adversarial review
+
+You are the worst judge of your own output. Every review in this skill uses this loop.
+
+1. Spawn a **fresh** subagent with `model` set to a different model than yours: `sonnet` if you run on Opus, `opus` otherwise. If the tool rejects the model, omit it and tell the user.
+2. Give it **file pointers only**, never your reasoning or a summary. Each section below names the files.
+3. Brief it as an adversary: "Find every real failure. You are judged on failures found that are real, not on agreeing. Return PASS only if nothing blocking remains. For each finding give: BLOCKING or MINOR, where it is, what is wrong, a concrete fix."
+4. BLOCKING means it breaks the user's requirements, the bar, or a checklist item. Everything else is MINOR.
+5. Fix every BLOCKING finding, asking the user where a fix needs their decision. Then start again at step 1 with a **new** reviewer.
+6. Stop when a round has no BLOCKING findings, or after 3 rounds. Show the user what is still BLOCKING, if anything. Record MINOR findings in the issue list in `MANAGER.md`.
+
+If the user later finds a flaw the reviewers missed, say which checklist item should be added to catch it next time.
 
 ## Orient (always first)
 
@@ -62,7 +76,7 @@ Read what exists: `docs/PROJECT.md`, `docs/MANAGER.md`, `docs/PLAN.md`, the newe
 
 - If the repo already has code, read its README, package files and folder structure. Treat what is built as input: it shapes scope, constraints and decisions made.
 - If the user has not already given you material, ask in a plain chat message, not AskUserQuestion: "Paste your spec, notes or idea, or point me at files. Rough is fine." Wait for it. The question box loses line breaks, so never use it to collect long text.
-- The input can be anything from a full spec to one sentence. Do not save it. `PROJECT.md` is the spec.
+- The input can be anything from a full spec to one sentence. Save it word for word to `.kstack/intake.md`, and append every question you ask with the user's answer. Make sure `.kstack/` is in `.gitignore` first. This file never leaves the user's machine. It lets reviewers check `PROJECT.md` against what the user actually asked for.
 
 For a filled example, see [example-PROJECT.md](${CLAUDE_SKILL_DIR}/examples/example-PROJECT.md). Read it before your first proposal.
 
@@ -76,9 +90,7 @@ Before you write anything, list every product call you can foresee and confirm e
 
 When all seven are complete and no call is open, write `docs/PROJECT.md` from [templates/PROJECT.md](${CLAUDE_SKILL_DIR}/templates/PROJECT.md) and `docs/MANAGER.md` from [templates/MANAGER.md](${CLAUDE_SKILL_DIR}/templates/MANAGER.md).
 
-**Review before showing it.** You wrote the file, so you are the worst judge of it. Spawn a fresh subagent and give it only two pointers: `docs/PROJECT.md` and [checklists/project-review.md](${CLAUDE_SKILL_DIR}/checklists/project-review.md). Ask it to return PASS or a list of failures with fixes. Fix every failure (asking the user where a fix needs their decision), then run a fresh reviewer again. Repeat until PASS, at most 3 rounds. Then show the user `PROJECT.md` and wait for approval.
-
-If the user later points out a flaw the reviewer missed, say which checklist item should be added to catch it next time.
+**Review before showing it.** Run **Adversarial review** with `.kstack/intake.md`, `docs/PROJECT.md` and [checklists/project-review.md](${CLAUDE_SKILL_DIR}/checklists/project-review.md). Then show the user `PROJECT.md` and wait for approval.
 
 ## Handoff to planning
 
@@ -92,19 +104,9 @@ If the prefixed command fails, the user's setup may use `/poteto-mode`. Say so.
 
 ## Checking the plan
 
-Read `docs/PLAN.md`. Check:
+Run **Adversarial review** with `docs/PROJECT.md`, `docs/PLAN.md` and [checklists/plan-review.md](${CLAUDE_SKILL_DIR}/checklists/plan-review.md). You never edit the plan, so for BLOCKING findings, give the user a short directive for a fresh Multi-phase plan run, then review the new plan.
 
-- PR1 is the foundation.
-- Every MVP item in `PROJECT.md` is covered, and nothing out of scope is.
-- MVP PRs come before later ones.
-- Every PR has a live verification box with a concrete scenario and a pass predicate, not only tests.
-- Independent PRs touch different files.
-
-Then estimate each PR yourself, with buffer, and write the estimates into the schedule in `MANAGER.md`. If the total does not fit the deadline, propose what to move to the later list.
-
-For a large plan, do not read it all into this conversation. Spawn a fresh subagent with file pointers only (`PROJECT.md`, `PLAN.md`) and ask for at most 10 lines: approve, or concerns ranked by effect on the MVP and the deadline.
-
-If something is wrong, give the user a short directive for a fresh Multi-phase plan run. Do not edit the plan. When it is right, add "plan approved" to the `MANAGER.md` log.
+When nothing is BLOCKING, estimate each PR yourself, with buffer, and write the estimates into the schedule in `MANAGER.md`. If the total does not fit the deadline, propose what to move to the later list. Then add "plan approved" to the `MANAGER.md` log.
 
 ## Handing out a PR
 
@@ -118,14 +120,12 @@ Then tell the user to open a **new** session and run:
 
 ## Reviewing a report
 
-1. Read `docs/reports/<pr>.md` and the PR's boxes in `PLAN.md`.
-2. Check the evidence against the bar. A claim without evidence does not count. For important work, spawn a fresh subagent to verify against the real behaviour.
-3. Give a verdict: VERIFIED, NOT VERIFIED or INCONCLUSIVE.
-   - INCONCLUSIVE: spawn a fresh subagent to run the PR's verification boxes yourself. Use its result as the verdict. If it is still INCONCLUSIVE, open a fix round that asks only for the missing evidence.
-4. Record in `MANAGER.md`: the verdict, new issues with severity, and the time taken against the estimate.
-5. Then do exactly one:
+1. Run **Adversarial review**, one round only, with `docs/PROJECT.md`, the PR's section in `docs/PLAN.md`, `docs/reports/<pr>.md` and [checklists/report-review.md](${CLAUDE_SKILL_DIR}/checklists/report-review.md). Tell the reviewer to run the PR's verification boxes against the real behaviour, not to trust the report. You do not fix anything here.
+2. Give a verdict from its findings: VERIFIED (no BLOCKING), NOT VERIFIED (a box failed), or INCONCLUSIVE (a box could not be run or evidence is missing). INCONCLUSIVE is handled as a fix round that asks only for the missing evidence.
+3. Record in `MANAGER.md`: the verdict, new issues with severity, and the time taken against the estimate.
+4. Then do exactly one:
    - **Accept** (VERIFIED). Hand out the next PR.
-   - **Fix round** (NOT VERIFIED, or evidence missing). Write `docs/fixes/<pr>-<n>.md`: which box failed, what to do, what is still out of scope. Tell the user to open a **fresh** session and run:
+   - **Fix round** (NOT VERIFIED or INCONCLUSIVE). Write `docs/fixes/<pr>-<n>.md`: which box failed, what to do, what is still out of scope. Tell the user to open a **fresh** session and run:
      ```
      /pstack:poteto-mode Fix round <n> for <pr-id>. Goal: <the PR's goal>. Read docs/fixes/<pr>-<n>.md, the previous report docs/reports/<pr-id>.md, and its branch <branch>. The bar is still <pr-id>'s verification boxes in docs/PLAN.md. Delegate the coding to subagents. Write your reply to docs/reports/<pr-id>.md when done.
      ```

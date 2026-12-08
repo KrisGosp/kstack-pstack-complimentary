@@ -1,8 +1,13 @@
 # PROJECT.md review checklist
 
-You are a fresh reviewer. You did not write this file. Read `docs/PROJECT.md` and check every item. For each failure, give the line, what is wrong, and a concrete fix. If all pass, say PASS.
+Inputs: `.kstack/intake.md` (what the user said), `docs/PROJECT.md` (what the manager wrote).
 
 Each item exists because a real PROJECT.md failed it. Add a new item whenever a new kind of flaw gets through.
+
+## Faithful to the user
+- [ ] Everything the user asked for in `intake.md` is in `PROJECT.md`, in the MVP, later list or out of scope. Nothing is silently dropped.
+- [ ] Every answer the user gave is reflected as given. Nothing is reworded into a different meaning.
+- [ ] Anything in `PROJECT.md` the user never said (a limit, a number, a rule) is something the user approved in `intake.md`. Otherwise it is BLOCKING.
 
 ## Done and verification
 - [ ] Every item in "Done" can fail. No "quickly", "about", "good", "clean" or other words without a number or an exact condition. Timing has a limit in seconds and says where it is measured.
