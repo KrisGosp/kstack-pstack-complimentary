@@ -21,5 +21,8 @@ Each item exists because a real plan failed it. Add a new item whenever a new ki
 - [ ] Every verification box can fail. No unmeasured words like "fast" or "works well".
 - [ ] Lists the files it may touch. PRs marked independent touch different files.
 
+## Notes from intake
+- [ ] Every item under "For the plan review" in `MANAGER.md` is settled by a named PR.
+
 ## Guard
 - [ ] No PR fixes anything on the "Log only" list.

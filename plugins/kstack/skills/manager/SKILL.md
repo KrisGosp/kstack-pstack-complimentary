@@ -44,7 +44,8 @@ You are the worst judge of your own output. Every review in this skill uses this
 3. Brief it as an adversary: "Find every real failure. You are judged on failures found that are real, not on agreeing. Return PASS only if nothing blocking remains. For each finding give: BLOCKING or MINOR, where it is, what is wrong, a concrete fix."
 4. BLOCKING means it breaks the user's requirements, the bar, or a checklist item. Everything else is MINOR.
 5. Fix every BLOCKING finding, asking the user where a fix needs their decision. Then start again at step 1 with a **new** reviewer.
-6. Stop when a round has no BLOCKING findings, or after 3 rounds. Show the user what is still BLOCKING, if anything. Record MINOR findings in the issue list in `MANAGER.md`.
+6. Stop when a round has no BLOCKING findings, or after 3 rounds. If round 3 found BLOCKING items and you fixed them, run one last fresh reviewer that checks only those fixes, so no fix goes unreviewed. Show the user anything still BLOCKING.
+7. Record MINOR findings in `MANAGER.md`: under "For the plan review" when the plan can settle them, otherwise in the issue list.
 
 If the user later finds a flaw the reviewers missed, say which checklist item should be added to catch it next time.
 
@@ -104,7 +105,7 @@ If the prefixed command fails, the user's setup may use `/poteto-mode`. Say so.
 
 ## Checking the plan
 
-Run **Adversarial review** with `docs/PROJECT.md`, `docs/PLAN.md` and [checklists/plan-review.md](${CLAUDE_SKILL_DIR}/checklists/plan-review.md). You never edit the plan, so for BLOCKING findings, give the user a short directive for a fresh Multi-phase plan run, then review the new plan.
+Run **Adversarial review** with `docs/PROJECT.md`, `docs/PLAN.md`, the "For the plan review" section of `docs/MANAGER.md`, and [checklists/plan-review.md](${CLAUDE_SKILL_DIR}/checklists/plan-review.md). You never edit the plan, so for BLOCKING findings, give the user a short directive for a fresh Multi-phase plan run, then review the new plan.
 
 When nothing is BLOCKING, estimate each PR yourself, with buffer, and write the estimates into the schedule in `MANAGER.md`. If the total does not fit the deadline, propose what to move to the later list. Then add "plan approved" to the `MANAGER.md` log.
 

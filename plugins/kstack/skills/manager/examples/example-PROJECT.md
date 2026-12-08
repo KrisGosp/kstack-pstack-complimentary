@@ -32,7 +32,7 @@ For every row in `fixtures/official.csv` (input, expected), the converter return
 - Stack: Next.js and TypeScript.
 - Hosting: Vercel.
 - Existing code to read: none.
-- Deadline: 2 weeks. Hours per week: 10. Buffer: 20-30% on every estimate.
+- Deadline: 2 weeks. Hours per week: 10.
 
 ## 6. Decisions
 - The official table is the only source of truth. Informal spellings are wrong.

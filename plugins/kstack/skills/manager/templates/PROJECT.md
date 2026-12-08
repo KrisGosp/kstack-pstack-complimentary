@@ -25,7 +25,7 @@ Owner: manager. poteto-mode reads this to plan.
 - Stack: <...>
 - Hosting: <...>
 - Existing code to read: <paths, or "none">
-- Deadline: <date>. Hours per week: <n>. Buffer: 20-30% on every estimate.
+- Deadline: <date>. Hours per week: <n>.
 
 ## 6. Decisions
 - <decision>

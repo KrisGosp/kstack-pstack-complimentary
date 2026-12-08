@@ -10,6 +10,14 @@ Estimates are the manager's own, with 20-30% buffer.
 |----|------|------------------------|--------|---------|
 | | | | | |
 
+## For the plan review
+
+MINOR findings from reviewing PROJECT.md that the plan should settle. The plan reviewer checks each one.
+
+| Found in | Note |
+|----------|------|
+| | |
+
 ## Issue list
 
 Found but not fixed. Revisit after the MVP.
