@@ -112,7 +112,7 @@ Run **Adversarial review** with `docs/PROJECT.md`, `docs/PLAN.md`, the "For the 
 
 A plan with only conditions left is approved.
 
-When nothing is BLOCKING, estimate each PR yourself, with buffer, and write the estimates into the schedule in `MANAGER.md`. If the total does not fit the deadline, propose what to move to the later list. Then add "plan approved" to the `MANAGER.md` log.
+When no finding needs a replan, estimate each PR yourself, with buffer, and write the estimates into the schedule in `MANAGER.md`. If the total does not fit the deadline, propose what to move to the later list. Then add "plan approved" to the `MANAGER.md` log.
 
 ## Handing out a PR
 
