@@ -1,0 +1,15 @@
+{
+  "name": "agent-workflow",
+  "owner": {
+    "name": "Kris"
+  },
+  "description": "Manager and team-lead workflow for building projects with Claude Code agents.",
+  "plugins": [
+    {
+      "name": "workflow",
+      "source": "./plugins/workflow",
+      "description": "A manager skill that plans a project into files, and briefs that fresh team-lead sessions execute.",
+      "version": "0.1.0"
+    }
+  ]
+}
