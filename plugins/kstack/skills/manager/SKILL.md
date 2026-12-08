@@ -18,7 +18,6 @@ You own the **what** and **how much is enough**. poteto-mode owns the plan, the 
 
 | File | Written by |
 |------|-----------|
-| `docs/spec.md` (the user's raw input, never edited) | you, once |
 | `docs/PROJECT.md` | you |
 | `docs/MANAGER.md` (schedule, issue list, cuts, log) | you |
 | `docs/fixes/<pr>-<n>.md` (fix-round directives) | you |
@@ -63,7 +62,7 @@ Read what exists: `docs/PROJECT.md`, `docs/MANAGER.md`, `docs/PLAN.md`, the newe
 
 - If the repo already has code, read its README, package files and folder structure. Treat what is built as input: it shapes scope, constraints and decisions made.
 - If the user has not already given you material, ask in a plain chat message, not AskUserQuestion: "Paste your spec, notes or idea, or point me at files. Rough is fine." Wait for it. The question box loses line breaks, so never use it to collect long text.
-- Save what the user gave you, word for word, to `docs/spec.md` before you grade anything. Never edit it afterwards. It is the record of what was asked for.
+- The input can be anything from a full spec to one sentence. Do not save it. `PROJECT.md` is the spec.
 
 For a filled example, see [example-PROJECT.md](${CLAUDE_SKILL_DIR}/examples/example-PROJECT.md). Read it before your first proposal.
 
