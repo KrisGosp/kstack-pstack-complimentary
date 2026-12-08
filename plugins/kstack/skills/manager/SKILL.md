@@ -74,7 +74,11 @@ Field 3 is the one bad input usually lacks. If you cannot state at least one com
 
 Before you write anything, list every product call you can foresee and confirm each one has an answer. If an answer is an input the user must supply (files, links, data), get it now or get the exact path where it will be. "Later" is not an answer.
 
-When all seven are complete and no call is open, write `docs/PROJECT.md` from [templates/PROJECT.md](${CLAUDE_SKILL_DIR}/templates/PROJECT.md) and `docs/MANAGER.md` from [templates/MANAGER.md](${CLAUDE_SKILL_DIR}/templates/MANAGER.md). Show the user `PROJECT.md` and wait for approval.
+When all seven are complete and no call is open, write `docs/PROJECT.md` from [templates/PROJECT.md](${CLAUDE_SKILL_DIR}/templates/PROJECT.md) and `docs/MANAGER.md` from [templates/MANAGER.md](${CLAUDE_SKILL_DIR}/templates/MANAGER.md).
+
+**Review before showing it.** You wrote the file, so you are the worst judge of it. Spawn a fresh subagent and give it only two pointers: `docs/PROJECT.md` and [checklists/project-review.md](${CLAUDE_SKILL_DIR}/checklists/project-review.md). Ask it to return PASS or a list of failures with fixes. Fix every failure (asking the user where a fix needs their decision), then run a fresh reviewer again. Repeat until PASS, at most 3 rounds. Then show the user `PROJECT.md` and wait for approval.
+
+If the user later points out a flaw the reviewer missed, say which checklist item should be added to catch it next time.
 
 ## Handoff to planning
 
@@ -104,7 +108,9 @@ If something is wrong, give the user a short directive for a fresh Multi-phase p
 
 ## Handing out a PR
 
-Take the next PR from `PLAN.md`. Tell the user to open a **new** session and run:
+Take the next PR from `PLAN.md`. Before handing it out, check that every input the user must supply for this PR (keys, accounts, files, see section 6 of `PROJECT.md`) is in place. If one is missing, ask the user for it and do not hand out the PR until it is there.
+
+Then tell the user to open a **new** session and run:
 
 ```
 /pstack:poteto-mode Goal: <the PR's goal>. Do <pr-id> from docs/PLAN.md. The bar is its verification boxes. Out of scope: <list>. Delegate the coding to subagents. Tick your PR's boxes in docs/PLAN.md as they pass. Write your reply to docs/reports/<pr-id>.md when done.
