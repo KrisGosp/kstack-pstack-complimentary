@@ -6,7 +6,7 @@ Requires the pstack plugin.
 
 ## How it works
 
-1. Run the manager in your project folder. On the first run it asks for your spec or notes, fills the gaps with suggested answers, and writes `docs/PROJECT.md` and `docs/MANAGER.md`.
+1. Run `/kstack:manager` in your project folder and paste whatever you have when it asks: a spec, rough notes, or nothing but an idea. Existing code counts too. It saves your input to `docs/spec.md`, fills the gaps with suggested answers, and writes `docs/PROJECT.md` and `docs/MANAGER.md`.
 2. It prints a poteto-mode Multi-phase plan command. Run it in a new session. That writes `docs/PLAN.md`.
 3. The manager checks the plan against the MVP and deadline, then hands out one PR at a time as a command for a fresh lead session.
 4. Each lead writes `docs/reports/<pr>.md`. The manager reviews it: accept, fix round, or cut.
