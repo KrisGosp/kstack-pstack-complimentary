@@ -55,7 +55,7 @@ Read what exists: `docs/PROJECT.md`, `docs/MANAGER.md`, `docs/PLAN.md`, the newe
 3. **How to verify.** Real commands, inputs and flows with expected results.
 4. **Scope.** MVP, later list in priority order, out of scope.
 5. **Constraints.** Stack, hosting, existing code to read, deadline.
-6. **Decisions made** and **open product calls** that only the user can settle. Keep them separate, so poteto-mode does not re-ask the first group.
+6. **Decisions.** Every product call only the user can settle: inputs only they have (accounts, repos, files, data, test cases), what may be public, trade-offs. Find them all and ask them during intake. Leave none open, so poteto-mode never has to ask.
 7. **Rabbit-hole guard.** What is must-fix and what is log-only (rare edge cases, polish, races off the main path).
 
 **Start by collecting what exists.**
@@ -72,7 +72,9 @@ Grade each field from what you read: complete, weak, or missing. Then ask about 
 
 Field 3 is the one bad input usually lacks. If you cannot state at least one command or flow with an expected result, the field is weak. Propose one.
 
-When all seven are complete, write `docs/PROJECT.md` from [templates/PROJECT.md](${CLAUDE_SKILL_DIR}/templates/PROJECT.md) and `docs/MANAGER.md` from [templates/MANAGER.md](${CLAUDE_SKILL_DIR}/templates/MANAGER.md). Show the user `PROJECT.md` and wait for approval.
+Before you write anything, list every product call you can foresee and confirm each one has an answer. If an answer is an input the user must supply (files, links, data), get it now or get the exact path where it will be. "Later" is not an answer.
+
+When all seven are complete and no call is open, write `docs/PROJECT.md` from [templates/PROJECT.md](${CLAUDE_SKILL_DIR}/templates/PROJECT.md) and `docs/MANAGER.md` from [templates/MANAGER.md](${CLAUDE_SKILL_DIR}/templates/MANAGER.md). Show the user `PROJECT.md` and wait for approval.
 
 ## Handoff to planning
 

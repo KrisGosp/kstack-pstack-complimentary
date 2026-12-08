@@ -35,12 +35,10 @@ For every row in `fixtures/official.csv` (input, expected), the converter return
 - Deadline: 2 weeks. Hours per week: 10. Buffer: 20-30% on every estimate.
 
 ## 6. Decisions
-### Made (do not re-ask)
 - The official table is the only source of truth. Informal spellings are wrong.
 - No database.
-
-### Open product calls (only the user can settle)
-- Should the output keep the input's capitalisation exactly, or title-case names?
+- Output keeps the input's capitalisation exactly.
+- Test cases: `fixtures/official.csv`, supplied by the user from the official table before PR1.
 
 ## 7. Rabbit-hole guard
 ### Must fix

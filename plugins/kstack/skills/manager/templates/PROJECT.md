@@ -28,11 +28,7 @@ Owner: manager. poteto-mode reads this to plan.
 - Deadline: <date>. Hours per week: <n>. Buffer: 20-30% on every estimate.
 
 ## 6. Decisions
-### Made (do not re-ask)
 - <decision>
-
-### Open product calls (only the user can settle)
-- <question>
 
 ## 7. Rabbit-hole guard
 ### Must fix
