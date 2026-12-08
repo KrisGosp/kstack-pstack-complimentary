@@ -12,6 +12,7 @@ Each item exists because a real plan failed it. Add a new item whenever a new ki
 ## Order
 - [ ] PR1 is the foundation: folder structure, lint rules that enforce the boundaries, test setup, a verify routine.
 - [ ] The data and fixtures the core feature is checked against come before the PRs that need them.
+- [ ] The first PR that produces something runnable creates the project verify skill with `/pstack:create-verification-skill`, and every later live box uses it.
 - [ ] MVP PRs come before later ones. Anything `PROJECT.md` says to cut first comes last among them.
 - [ ] Every input the user must supply (section 6 of `PROJECT.md`) is needed no earlier than `PROJECT.md` says it will be ready.
 

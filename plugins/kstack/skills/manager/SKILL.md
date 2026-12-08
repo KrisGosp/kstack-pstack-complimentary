@@ -98,7 +98,7 @@ When all seven are complete and no call is open, write `docs/PROJECT.md` from [t
 Tell the user to open a **new** Claude Code session and run:
 
 ```
-/pstack:poteto-mode Multi-phase plan. Goal: plan <project> so every PR is independently verifiable. Read docs/PROJECT.md first. Write the plan to docs/PLAN.md and stop. PR1 is the foundation: folder structure from the architect skill, lint rules that enforce the boundaries, test setup, and a verify routine. Every PR needs a live verification box. Respect the out-of-scope list and the rabbit-hole guard.
+/pstack:poteto-mode Multi-phase plan. Goal: plan <project> so every PR is independently verifiable. Read docs/PROJECT.md first. Write the plan to docs/PLAN.md and stop. PR1 is the foundation: folder structure from the architect skill, lint rules that enforce the boundaries, test setup, and a verify routine. Every PR needs a live verification box. The first PR that produces something runnable (a page, CLI or server) also runs /pstack:create-verification-skill, and every later PR's live box uses that verify skill. Respect the out-of-scope list and the rabbit-hole guard.
 ```
 
 If the prefixed command fails, the user's setup may use `/poteto-mode`. Say so.
