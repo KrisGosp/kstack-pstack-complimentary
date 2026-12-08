@@ -1,7 +1,0 @@
-{
-  "name": "workflow",
-  "displayName": "Agent workflow",
-  "version": "0.1.0",
-  "description": "Manager skill that plans a project into files (spec, ADRs, plan, briefs) so fresh team-lead sessions can execute it.",
-  "keywords": ["workflow", "manager", "planning", "adr", "subagents", "claude-code", "skills"]
-}

@@ -17,8 +17,8 @@ Requires the pstack plugin.
 As a plugin, in Claude Code:
 
     /plugin marketplace add KrisGosp/kstack-pstack-complimentary
-    /plugin install workflow@agent-workflow
+    /plugin install kstack@kstack
 
-Run it as `/workflow:manager`.
+Run it as `/kstack:manager`.
 
-Or as a plain skill: copy the folder `plugins/workflow/skills/manager` into your personal skills folder (`~/.claude/skills/`, on Windows `C:\Users\<you>\.claude\skills\`). Run it as `/manager`.
+Or as a plain skill: copy the folder `plugins/kstack/skills/manager` into your personal skills folder (`~/.claude/skills/`, on Windows `C:\Users\<you>\.claude\skills\`). Run it as `/manager`.

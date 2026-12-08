@@ -1,15 +1,15 @@
 {
-  "name": "agent-workflow",
+  "name": "kstack",
   "owner": {
     "name": "Kris"
   },
-  "description": "Manager and team-lead workflow for building projects with Claude Code agents.",
+  "description": "kstack: a manager layer for pstack (poteto-mode).",
   "plugins": [
     {
-      "name": "workflow",
-      "source": "./plugins/workflow",
+      "name": "kstack",
+      "source": "./plugins/kstack",
       "description": "A manager skill that plans a project into files, and briefs that fresh team-lead sessions execute.",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ]
 }
