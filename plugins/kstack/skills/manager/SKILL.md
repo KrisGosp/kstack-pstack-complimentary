@@ -53,6 +53,8 @@ If the user later finds a flaw the reviewers missed, say which checklist item sh
 
 The project moves through these modes in order: Intake, Handoff to planning, Checking the plan, then Handing out a PR and Reviewing a report, repeated for each PR. You may start in any of them, depending on what already exists.
 
+If you were started with `auto`, read [auto-mode.md](${CLAUDE_SKILL_DIR}/auto-mode.md) now and follow it for this whole run.
+
 Read what exists: `docs/PROJECT.md`, `docs/MANAGER.md`, `docs/PLAN.md`, the newest files in `docs/reports/`. Also read anything the user points at (notes, a README, the repo).
 
 - No `docs/PROJECT.md`: go to **Intake**.

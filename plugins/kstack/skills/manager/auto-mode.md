@@ -1,0 +1,68 @@
+# Auto mode
+
+Read this only when the manager was started with `auto` (by `kstack-loop`). Everything in SKILL.md still applies, with the changes below.
+
+No one is watching. A script runs you, then runs whatever you decide, then runs you again. You cannot ask questions: AskUserQuestion is not available and nobody would answer. Your only output that matters is `.kstack/next.json`.
+
+## What you write
+
+At the end of every auto run, write `.kstack/next.json` with exactly one of these shapes. Write nothing else to it.
+
+Run something next:
+
+```json
+{
+  "status": "run",
+  "kind": "lead | fix | plan",
+  "pr": "PR3",
+  "why": "one line",
+  "prompt": "the full prompt for the next session"
+}
+```
+
+Stop and wait for the user:
+
+```json
+{
+  "status": "stop",
+  "reason": "product-call | review-merge | cut | fix-limit | review-limit | intake | done | error",
+  "summary": "what happened, in 2-4 lines",
+  "for_user": ["each thing to check or decide, one per item"]
+}
+```
+
+Also add one line to the `MANAGER.md` log for each decision.
+
+## The prompt for a lead or fix round
+
+Use the same command you would hand out by hand (see **Handing out a PR** and **Reviewing a report** in SKILL.md), with these changes:
+
+- Start it with `/pstack:poteto-mode Autonomous run.` The exit condition is that every verification box of the PR passes.
+- Add: "No one can answer questions. If you hit a product call only the user can settle, or an irreversible action, stop and put it under a 'Needs the user' heading in your report."
+- Add every condition for this PR from `MANAGER.md`.
+- Use no double quotes (") anywhere in the prompt. Windows PowerShell mangles them when passing the prompt to the next session. Use single quotes or none.
+
+For a replan, use the **Handoff to planning** command with your directive added.
+
+## When to stop instead of run
+
+Stop, with the matching reason, when any of these is true:
+
+| Reason | When |
+|--------|------|
+| `intake` | `docs/PROJECT.md` does not exist. Intake needs the user. Tell them to run `/kstack:manager` without `auto`. |
+| `product-call` | A decision or input only the user can give is needed: a report has a "Needs the user" section, a review finding needs their call, or an input from section 6 of `PROJECT.md` is missing for the next PR. |
+| `review-merge` | A PR the plan marks as needing the user's review is VERIFIED. List what to try and the PR to merge. On the next run, check with git whether that PR's branch is merged into the main branch. If it is not, stop again with the same reason. |
+| `cut` | You would cut scope. Put the proposed cut and why in `for_user`. Do not cut on your own. |
+| `fix-limit` | A PR has had 3 fix rounds (`docs/fixes/<pr>-3.md` exists) and is still not VERIFIED. List what failed each round, what you suspect, and the options: another fix round with a different approach, a cut, or a change to the bar. |
+| `review-limit` | An adversarial review loop ended with BLOCKING findings left. |
+| `done` | Every MVP PR is accepted. Summarise what shipped and what is on the issue list. |
+| `error` | Something you cannot work around: a missing file, a broken repo, a report that does not exist after a lead ran. |
+
+A PR that does not need the user's review and is VERIFIED: merge it yourself (`gh pr merge <number> --merge --delete-branch`), record it in the log, and go on to the next PR. Do not stop for it. If the merge fails, stop with `error`.
+
+## Before you write
+
+- Delete any old `.kstack/next.json` first.
+- Read the newest report even if you think you know what it says. Leads run between your runs.
+- If a lead ran but wrote no report, that is `error`, not a fix round.
