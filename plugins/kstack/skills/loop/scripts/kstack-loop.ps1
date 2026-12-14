@@ -36,7 +36,10 @@ function Log($text) {
 
 function Run-Claude($prompt) {
   # Each call is a new, top-level session, so leads can spawn their own subagents.
-  & claude -p $prompt --permission-mode $PermissionMode
+  # Out-Host sends claude's output to the screen. Without it, PowerShell would
+  # return the printed text together with the exit code, and every run would
+  # look like a failure.
+  & claude -p $prompt --permission-mode $PermissionMode | Out-Host
   return $LASTEXITCODE
 }
 
