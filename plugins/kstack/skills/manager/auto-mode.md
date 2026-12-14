@@ -31,7 +31,9 @@ Stop and wait for the user:
 }
 ```
 
-Also add one line to the `MANAGER.md` log for each decision.
+Also add one line to the `MANAGER.md` log for each decision. If a run was started but its session never happened (the log shows no result for it), say so in the new line instead of repeating the hand-off.
+
+Then commit only the files you wrote (`docs/MANAGER.md`, `docs/fixes/`, and `.gitignore` if you changed it) with the message `kstack: <the decision in a few words>`, so the next session starts from a clean working tree. Never commit anything else, and never commit `.kstack/`.
 
 ## The prompt for a lead or fix round
 
