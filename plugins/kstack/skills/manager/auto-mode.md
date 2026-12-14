@@ -63,7 +63,7 @@ Stop, with the matching reason, when any of these is true:
 |--------|------|
 | `intake` | `docs/PROJECT.md` does not exist. Intake needs the user. Tell them to run `/kstack:manager` without `auto`. |
 | `product-call` | A decision or input only the user can give is needed: a report has a "Needs the user" section, a review finding needs their call, or an input from section 6 of `PROJECT.md` is missing for the next PR. |
-| `review-merge` | A PR the plan marks as needing the user's review is VERIFIED. List what to try and the PR to merge. On the next run, check with git whether that PR's branch is merged into the main branch. If it is not, stop again with the same reason. |
+| `review-merge` | A PR the plan marks as needing the user's review is VERIFIED. List the PR to merge and only what a machine cannot judge. On the next run, check with git whether it is merged. If it is not: first check whether anything changed on the main branch since your verdict (for example a new decision in `PROJECT.md`). If it did, review the PR again against it, with a fresh subagent running the checks, and open a fix round if it fails. Only then stop again, and rebuild `for_user` under the rules above instead of copying the old list. |
 | `cut` | You would cut scope. Put the proposed cut and why in `for_user`. Do not cut on your own. |
 | `fix-limit` | A PR has had 3 fix rounds (`docs/fixes/<pr>-3.md` exists) and is still not VERIFIED. List what failed each round, what you suspect, and the options: another fix round with a different approach, a cut, or a change to the bar. |
 | `review-limit` | An adversarial review loop ended with BLOCKING findings left. |
