@@ -118,12 +118,14 @@ When no finding needs a replan, estimate each PR yourself, with buffer, and writ
 
 ## Handing out a PR
 
+The lead runs poteto-mode's own playbooks (Feature, Bug fix, Opening a PR), which already require delegating to subagents, small verified commits, and a PR. Do not repeat poteto's rules in the command. Add only what poteto cannot know: the goal, which PR, the bar, what is out of scope, any conditions, and where to write the report.
+
 Take the next PR from `PLAN.md`, respecting the order and any "Conditions" in `MANAGER.md`. Put every condition for this PR into its command. Before handing it out, check that every input the user must supply for this PR (keys, accounts, files, see section 6 of `PROJECT.md`) is in place. If one is missing, ask the user for it and do not hand out the PR until it is there.
 
 Then tell the user to open a **new** session and run:
 
 ```
-/pstack:poteto-mode Goal: <the PR's goal>. Do <pr-id> from docs/PLAN.md. The bar is its verification boxes. Out of scope: <list>. Delegate the coding to subagents. Tick your PR's boxes in docs/PLAN.md as they pass. Write your reply to docs/reports/<pr-id>.md when done.
+/pstack:poteto-mode Feature. Goal: <the PR's goal>. Do <pr-id> from docs/PLAN.md. The bar is its verification boxes. Out of scope: <list>. Tick your PR's boxes in docs/PLAN.md as they pass. Write your reply to docs/reports/<pr-id>.md when done.
 ```
 
 ## Reviewing a report
@@ -135,7 +137,7 @@ Then tell the user to open a **new** session and run:
    - **Accept** (VERIFIED). Hand out the next PR.
    - **Fix round** (NOT VERIFIED or INCONCLUSIVE). Write `docs/fixes/<pr>-<n>.md`: which box failed, what to do, what is still out of scope. Tell the user to open a **fresh** session and run:
      ```
-     /pstack:poteto-mode Fix round <n> for <pr-id>. Goal: <the PR's goal>. Read docs/fixes/<pr>-<n>.md, the previous report docs/reports/<pr-id>.md, and its branch <branch>. The bar is still <pr-id>'s verification boxes in docs/PLAN.md. Delegate the coding to subagents. Write your reply to docs/reports/<pr-id>.md when done.
+     /pstack:poteto-mode Fix round <n> for <pr-id>. Goal: <the PR's goal>. Read docs/fixes/<pr>-<n>.md, the previous report docs/reports/<pr-id>.md, and its branch <branch>. The bar is still <pr-id>'s verification boxes in docs/PLAN.md. Write your reply to docs/reports/<pr-id>.md when done.
      ```
      Never resume the old session.
    - **Cut** (over its time box). Move the rest to the issue list, say what you cut, and move on.

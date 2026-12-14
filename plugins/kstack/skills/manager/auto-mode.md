@@ -33,13 +33,13 @@ Stop and wait for the user:
 
 Also add one line to the `MANAGER.md` log for each decision. If a run was started but its session never happened (the log shows no result for it), say so in the new line instead of repeating the hand-off.
 
-Then commit only the files you wrote (`docs/MANAGER.md`, `docs/fixes/`, and `.gitignore` if you changed it) with the message `kstack: <the decision in a few words>`, so the next session starts from a clean working tree. Never commit anything else, and never commit `.kstack/`.
+Then, following poteto's own convention of small commits per decision, commit only the files you wrote (`docs/MANAGER.md`, `docs/fixes/`, and `.gitignore` if you changed it) with the message `kstack: <the decision in a few words>`, and push the branch you are on (`git push`), so the next session starts from a clean working tree and GitHub matches it. Also push any commits a planning session left unpushed. Never force-push, never commit anything else, and never commit `.kstack/`.
 
 ## The prompt for a lead or fix round
 
 Use the same command you would hand out by hand (see **Handing out a PR** and **Reviewing a report** in SKILL.md), with these changes:
 
-- Start it with `/pstack:poteto-mode Autonomous run.` The exit condition is that every verification box of the PR passes.
+- Keep the playbook name from the normal command (Feature, or Bug fix for a fix round). Do not use poteto's Autonomous run: it tells the agent to fix related problems it finds along the way, which is exactly the scope creep the out-of-scope list exists to stop. A headless session already runs until its playbook is done.
 - Add: "No one can answer questions. If you hit a product call only the user can settle, or an irreversible action, stop and put it under a 'Needs the user' heading in your report."
 - Add every condition for this PR from `MANAGER.md`.
 - Use no double quotes (") anywhere in the prompt. Windows PowerShell mangles them when passing the prompt to the next session. Use single quotes or none.
