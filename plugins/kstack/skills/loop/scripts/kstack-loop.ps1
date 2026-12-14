@@ -4,8 +4,8 @@
   Claude Code session, until the manager says stop.
 
 .DESCRIPTION
-  Run it from your project folder:
-    & "C:\path\to\kstack-pstack-complimentary\scripts\kstack-loop.ps1"
+  Usually started by /kstack:loop. To run it by hand, from your project folder:
+    & "<kstack plugin>\skills\loop\scripts\kstack-loop.ps1"
 
   Each step:
     1. Runs "/kstack:manager auto". The manager writes .kstack/next.json.

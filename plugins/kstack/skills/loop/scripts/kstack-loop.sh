@@ -2,8 +2,8 @@
 # Runs the kstack manager and poteto-mode leads in turns, each in a fresh
 # Claude Code session, until the manager says stop.
 #
-# Run it from your project folder:
-#   /path/to/kstack-pstack-complimentary/scripts/kstack-loop.sh [max-steps]
+# Usually started by /kstack:loop. To run it by hand, from your project folder:
+#   <kstack plugin>/skills/loop/scripts/kstack-loop.sh [max-steps]
 #
 # Needs: claude, jq. Logs go to .kstack/loop.log.
 set -uo pipefail

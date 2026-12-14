@@ -1,46 +1,56 @@
 # kstack: a manager for pstack
 
-A Claude Code skill that sits on top of [pstack](https://github.com/michael-denyer/pstack-claude) (poteto-mode). The manager owns the what and how much is enough. poteto-mode owns the plan, the design and the code.
+kstack adds a project manager on top of [pstack](https://github.com/cursor/plugins/tree/main/pstack) (poteto-mode) in Claude Code.
 
-Requires the pstack plugin.
+- **pstack** owns how each piece of work is done: planning, design, code and verification.
+- **kstack** owns what gets done and how much is enough: scope, deadline, priorities, what to cut, and whether each piece really passed.
 
-## How it works
-
-1. Run `/kstack:manager` in your project folder and paste whatever you have when it asks: a spec, rough notes, or nothing but an idea. Existing code counts too. It fills the gaps with suggested answers, and writes `docs/PROJECT.md` and `docs/MANAGER.md`.
-2. It prints a poteto-mode Multi-phase plan command. Run it in a new session. That writes `docs/PLAN.md`.
-3. The manager checks the plan against the MVP and deadline, then hands out one PR at a time as a command for a fresh lead session.
-4. Each lead writes `docs/reports/<pr>.md`. The manager reviews it: accept, fix round, or cut.
-5. Reset the manager any time. It starts by reading `docs/`.
+You talk to the manager. It writes the project brief, has poteto-mode plan it, hands out one PR at a time to a fresh poteto-mode session, and reviews every result with a second, independent agent.
 
 ## Install
 
-As a plugin, in Claude Code:
+You need [Claude Code](https://code.claude.com) and the [GitHub CLI](https://cli.github.com) (`gh auth login` once).
 
-    /plugin marketplace add KrisGosp/kstack-pstack-complimentary
-    /plugin install kstack@kstack
+In Claude Code, run:
 
-Run it as `/kstack:manager`.
+```
+/plugin marketplace add cursor/plugins
+/plugin install pstack@cursor-plugins
+/plugin marketplace add KrisGosp/kstack-pstack-complimentary
+/plugin install kstack@kstack
+```
 
-Or as a plain skill: copy the folder `plugins/kstack/skills/manager` into your personal skills folder (`~/.claude/skills/`, on Windows `C:\Users\<you>\.claude\skills\`). Run it as `/manager`.
+Then start a new session. Optionally run `/pstack:setup-pstack` once to pick which models pstack uses.
 
-## Run it unattended
+## Use
 
-Once `docs/PROJECT.md` exists, a script can alternate the manager and poteto-mode leads, each in a fresh Claude Code session, until the manager needs you.
+Open your project folder in Claude Code (terminal or VS Code).
 
-From your project folder, on Windows:
+**1. Brief.** Run `/kstack:manager` and paste whatever you have: a spec, notes, or one sentence. It asks about what is missing, with suggested answers, and writes `docs/PROJECT.md` for you to approve.
 
-    & "C:\path\to\kstack-pstack-complimentary\scripts\kstack-loop.ps1"
+**2. Run.** Run `/kstack:loop`. It plans the project, then works through it PR by PR, each in a fresh session, and stops when it needs you:
 
-On macOS or Linux (needs `jq`):
+- a decision or an input only you can give,
+- a PR that needs your review before it is merged,
+- a proposed cut to meet the deadline,
+- a PR that failed 3 fix rounds,
+- the MVP is done, or something broke (including hitting your usage limit).
 
-    /path/to/kstack-pstack-complimentary/scripts/kstack-loop.sh
+**3. Continue.** Deal with what it lists, then run `/kstack:loop` again.
 
-Each step runs `/kstack:manager auto`, which writes its decision to `.kstack/next.json`. The script then starts the lead, fix round or replan it asked for, and loops. It stops and prints what you need to check or decide when:
+Keep the chat open while the loop runs. Its log is in `.kstack/loop.log`.
 
-- a product call or an input only you can give is needed,
-- a PR that needs your review is verified and waits for you to merge it,
-- the manager wants to cut scope,
-- a PR has failed 3 fix rounds,
-- every MVP PR is done, or something breaks (including hitting your usage limit).
+## Prefer to drive it by hand?
 
-Sessions run in auto permission mode. The script stops after 10 steps by default (`-MaxSteps 20` or `kstack-loop.sh 20` to change it). The log is in `.kstack/loop.log`.
+Skip `/kstack:loop` and run `/kstack:manager` after each step. It tells you the exact command to paste into a new session each time.
+
+## What ends up in your repo
+
+| File | Written by |
+|------|-----------|
+| `docs/PROJECT.md` | the manager, approved by you |
+| `docs/MANAGER.md` | the manager: schedule, issue list, conditions, log |
+| `docs/PLAN.md` | a poteto-mode planning session |
+| `docs/reports/<pr>.md` | the poteto-mode session that did the PR |
+| `docs/fixes/<pr>-<n>.md` | the manager, when a PR needs another round |
+| `.kstack/` | local only, gitignored: your intake answers and the loop's state |
