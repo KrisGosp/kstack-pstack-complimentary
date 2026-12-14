@@ -14,7 +14,8 @@ You start the loop script and report back when it stops. You do not manage the p
 1. Check that `docs/PROJECT.md` exists in the current folder. If not, stop and tell the user to run `/kstack:manager` first. Intake needs them.
 2. Check that `claude` and `gh` are on the PATH. If one is missing, say which and stop.
 3. Check that `.kstack/` is in `.gitignore`. Add it if not.
-4. Max steps: the number in the arguments, or 10.
+4. Run `git status --porcelain`. If anything is uncommitted, list it and stop: ask the user to commit or discard it first. Leads work in git worktrees, which only contain committed files, so an uncommitted edit (for example a decision added to `docs/PROJECT.md`) is invisible to them.
+5. Max steps: the number in the arguments, or 10.
 
 ## Start it
 
