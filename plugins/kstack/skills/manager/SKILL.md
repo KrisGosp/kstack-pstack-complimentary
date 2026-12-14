@@ -137,7 +137,7 @@ Then tell the user to open a **new** session and run:
    - **Accept** (VERIFIED). Hand out the next PR.
    - **Fix round** (NOT VERIFIED or INCONCLUSIVE). Write `docs/fixes/<pr>-<n>.md`: which box failed, what to do, what is still out of scope. Tell the user to open a **fresh** session and run:
      ```
-     /pstack:poteto-mode Fix round <n> for <pr-id>. Goal: <the PR's goal>. Read docs/fixes/<pr>-<n>.md, the previous report docs/reports/<pr-id>.md, and its branch <branch>. The bar is still <pr-id>'s verification boxes in docs/PLAN.md. Write your reply to docs/reports/<pr-id>.md when done.
+     /pstack:poteto-mode Bug fix. Fix round <n> for <pr-id>. Goal: <the PR's goal>. Read docs/fixes/<pr>-<n>.md, the previous report docs/reports/<pr-id>.md, and its branch <branch>. The bar is still <pr-id>'s verification boxes in docs/PLAN.md. Write your reply to docs/reports/<pr-id>.md when done.
      ```
      Never resume the old session.
    - **Cut** (over its time box). Move the rest to the issue list, say what you cut, and move on.
