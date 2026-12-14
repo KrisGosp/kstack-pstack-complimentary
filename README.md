@@ -26,15 +26,16 @@ Then start a new session. Optionally run `/pstack:setup-pstack` once to pick whi
 
 Open your project folder in Claude Code (terminal or VS Code).
 
-**1. Brief.** Run `/kstack:manager` and paste whatever you have: a spec, notes, or one sentence. It asks about what is missing, with suggested answers, and writes `docs/PROJECT.md` for you to approve.
+**1. Brief.** Run `/kstack:manager` and paste whatever you have: a spec, notes, or one sentence. It asks about what is missing, with suggested answers, and asks for every account, key and URL the project will need up front, and writes `docs/PROJECT.md` for you to approve.
 
 **2. Run.** Run `/kstack:loop`. It plans the project, then works through it PR by PR, each in a fresh session, and stops when it needs you:
 
 - a decision or an input only you can give,
-- a PR that needs your review before it is merged,
 - a proposed cut to meet the deadline,
 - a PR that failed 3 fix rounds,
 - the MVP is done, or something broke (including hitting your usage limit).
+
+It merges every PR that passes its independent review, since a merge can be undone. Things only a person can judge, like how a page looks, go on a "Look at when done" list instead of stopping the run.
 
 **3. Continue.** Deal with what it lists, then run `/kstack:loop` again.
 

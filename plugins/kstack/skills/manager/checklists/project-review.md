@@ -17,7 +17,7 @@ Each item exists because a real PROJECT.md failed it. Add a new item whenever a 
 ## Inputs
 - [ ] Every input the agents need (data, fixtures, test cases, source files) is either committed, or kept at a fixed path outside the repo that the code reads from an environment variable. Gitignored files inside the repo do not exist in the git worktrees that coding subagents work in.
 - [ ] Secrets (API keys, tokens) are only in environment variables, and the file says who sets them and before which PR.
-- [ ] Every input the user must supply says what it is, where it goes, and before which PR it must be in place.
+- [ ] Every input the user must supply says what it is and where it goes, and is already in place. Only an input that cannot exist yet may wait, and it names the PR before which it is needed.
 
 ## Scope and decisions
 - [ ] No open questions remain anywhere. "Later", "TBD" or "to be decided" is a failure.

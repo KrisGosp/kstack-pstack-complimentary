@@ -34,6 +34,14 @@ Found but not fixed. Revisit after the MVP.
 |----------|-------|----------|----------|
 | | | | |
 
+## Look at when done
+
+Things a person should judge (how it looks and feels), with what the manager already checked. Never a reason to stop.
+
+| PR | Look at | Already checked |
+|----|---------|-----------------|
+| | | |
+
 ## Cut or deferred
 
 - <what, why, when>

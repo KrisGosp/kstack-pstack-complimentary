@@ -25,7 +25,7 @@ Stop and wait for the user:
 ```json
 {
   "status": "stop",
-  "reason": "product-call | review-merge | cut | fix-limit | review-limit | intake | done | error",
+  "reason": "product-call | cut | fix-limit | review-limit | intake | done | error",
   "summary": "what happened, in 2-4 lines",
   "for_user": ["each thing to check or decide, one per item"]
 }
@@ -53,7 +53,11 @@ Human review is the most expensive check there is. Before you put anything in `f
 - If the PR's branch exists, have a fresh subagent run the check on it now, and act on the result. A failure is a fix round, not a question.
 - If a decision in `PROJECT.md` has no test, require one: as a condition on the next PR, or in a fix round if the current PR depends on it.
 
-`for_user` may only contain what needs the user: a decision, an input only they have (an account, a URL, a key, a file), a merge they must approve, or how something looks and feels. For a review-merge stop, say what you already checked, so they only look at what a machine cannot judge.
+`for_user` may only contain what needs the user: a decision, or an input only they have (an account, a URL, a key, a file). How something looks and feels never stops the loop: add it to "Look at when done" in `MANAGER.md`, with what you already checked.
+
+## Do not stop for anything reversible
+
+The user follows poteto's rule: never block on the human for something that can be undone. Merging a VERIFIED PR can be reverted, so you merge it. Stop only for what cannot be undone or decided without the user, listed below.
 
 ## When to stop instead of run
 
@@ -63,14 +67,19 @@ Stop, with the matching reason, when any of these is true:
 |--------|------|
 | `intake` | `docs/PROJECT.md` does not exist. Intake needs the user. Tell them to run `/kstack:manager` without `auto`. |
 | `product-call` | A decision or input only the user can give is needed: a report has a "Needs the user" section, a review finding needs their call, or an input from section 6 of `PROJECT.md` is missing for the next PR. |
-| `review-merge` | A PR the plan marks as needing the user's review is VERIFIED. List the PR to merge and only what a machine cannot judge. On the next run, check with git whether it is merged. If it is not: first run `git log <verified main sha>..origin/main` to see what landed on main since the verdict (for example a new decision in `PROJECT.md`). Use the main commit recorded with the verdict, never the time of your last stop. If it did, review the PR again against it, with a fresh subagent running the checks, and open a fix round if it fails. Only then stop again, and rebuild `for_user` under the rules above instead of copying the old list. |
 | `cut` | You would cut scope. Put the proposed cut and why in `for_user`. Do not cut on your own. |
 | `fix-limit` | A PR has had 3 fix rounds (`docs/fixes/<pr>-3.md` exists) and is still not VERIFIED. List what failed each round, what you suspect, and the options: another fix round with a different approach, a cut, or a change to the bar. |
 | `review-limit` | An adversarial review loop ended with BLOCKING findings left. |
-| `done` | Every MVP PR is accepted. Summarise what shipped and what is on the issue list. |
+| `done` | Every MVP PR is merged and its post-merge checks passed. Summarise what shipped, the issue list, and the "Look at when done" list. |
 | `error` | Something you cannot work around: a missing file, a broken repo, a report that does not exist after a lead ran. |
 
-A PR that does not need the user's review and is VERIFIED: merge it yourself (`gh pr merge <number> --merge --delete-branch`), record it in the log, and go on to the next PR. Do not stop for it. If the merge fails, stop with `error`.
+## Merging
+
+Every VERIFIED PR is merged by you, including PRs the plan marks as needing the user's review. Those get an entry in "Look at when done" instead of a stop.
+
+1. Before merging, run `git log <main sha recorded with the verdict>..origin/main`. If something landed on main since the verdict (for example a new decision in `PROJECT.md`), have a fresh subagent re-run the PR's checks against it. A failure is a fix round.
+2. Merge with `gh pr merge <number> --merge --delete-branch` and record it in the log. If the merge fails, stop with `error`.
+3. Run the PR's post-merge boxes (for example checks against the deployed site) with a fresh subagent. If one fails and main is now broken, revert the merge first (`git revert -m 1 <merge commit>`, push), then open a fix round.
 
 ## Before you write
 

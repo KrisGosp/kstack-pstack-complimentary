@@ -87,6 +87,8 @@ Grade each field from what you read: complete, weak, or missing. Then ask about 
 
 **How to ask.** Use AskUserQuestion only for short answers. Give 2-4 options. Put your best proposal first and label it "(Recommended)", built from what you already know. The user can always type their own answer. Ask 1-3 questions per round, most important first. Never ask a blank question when you can propose.
 
+**Ask for every input now.** List every account, key, URL, deploy target and file the project will need. Get each one during intake (for example: connect the deploy target and paste the URL, put the key in `.env.local`), so the loop never has to stop for it. Only what truly cannot exist yet (such as a URL created by a later PR) may wait, tied to the PR that needs it.
+
 Field 3 is the one bad input usually lacks. If you cannot state at least one command or flow with an expected result, the field is weak. Propose one.
 
 Before you write anything, list every product call you can foresee and confirm each one has an answer. If an answer is an input the user must supply (files, links, data), get it now or get the exact path where it will be. "Later" is not an answer.
@@ -100,7 +102,7 @@ When all seven are complete and no call is open, write `docs/PROJECT.md` from [t
 Tell the user to open a **new** Claude Code session and run:
 
 ```
-/pstack:poteto-mode Multi-phase plan. Goal: plan <project> so every PR is independently verifiable. Read docs/PROJECT.md first. Write the plan to docs/PLAN.md and stop. PR1 is the foundation: folder structure from the architect skill, lint rules that enforce the boundaries, test setup, and a verify routine. Every PR needs a live verification box. The first PR that produces something runnable (a page, CLI or server) also runs /pstack:create-verification-skill, and every later PR's live box uses that verify skill. Respect the out-of-scope list and the rabbit-hole guard.
+/pstack:poteto-mode Multi-phase plan. Goal: plan <project> so every PR is independently verifiable. Read docs/PROJECT.md first. Write the plan to docs/PLAN.md and stop. PR1 is the foundation: folder structure from the architect skill, lint rules that enforce the boundaries, test setup, and a verify routine. Every PR needs a live verification box. The first PR that produces something runnable (a page, CLI or server) also runs /pstack:create-verification-skill, and every later PR's live box uses that verify skill. Respect the out-of-scope list and the rabbit-hole guard. The operator delegates merge review to the manager, so do not gate PRs on operator review.
 ```
 
 If the prefixed command fails, the user's setup may use `/poteto-mode`. Say so.
