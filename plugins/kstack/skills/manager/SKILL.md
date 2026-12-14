@@ -132,7 +132,7 @@ Then tell the user to open a **new** session and run:
 
 1. Run **Adversarial review**, one round only, with `docs/PROJECT.md`, the PR's section in `docs/PLAN.md`, `docs/reports/<pr>.md` and [checklists/report-review.md](${CLAUDE_SKILL_DIR}/checklists/report-review.md). Tell the reviewer to run the PR's verification boxes against the real behaviour, not to trust the report. You do not fix anything here.
 2. Give a verdict from its findings: VERIFIED (no BLOCKING), NOT VERIFIED (a box failed), or INCONCLUSIVE (a box could not be run or evidence is missing). INCONCLUSIVE is handled as a fix round that asks only for the missing evidence.
-3. Record in `MANAGER.md`: the verdict, new issues with severity, and the time taken against the estimate.
+3. Record in `MANAGER.md`: the verdict with the PR's head commit and the main commit it was checked against, new issues with severity, and the time taken against the estimate.
 4. Then do exactly one:
    - **Accept** (VERIFIED). Hand out the next PR.
    - **Fix round** (NOT VERIFIED or INCONCLUSIVE). Write `docs/fixes/<pr>-<n>.md`: which box failed, what to do, what is still out of scope. Tell the user to open a **fresh** session and run:
