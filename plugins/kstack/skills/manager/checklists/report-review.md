@@ -9,6 +9,9 @@ Do not trust the report. Check the real behaviour.
 - [ ] Every claim in the report that a box passed has evidence: a command with its output, a screenshot path, or a log. A claim without evidence is BLOCKING.
 - [ ] The PR's boxes in `PLAN.md` are ticked only where they really pass.
 
+## Decisions
+- [ ] Every decision in section 6 of `PROJECT.md` that this PR's code touches is checked by a test that ran. A decision with no test is BLOCKING.
+
 ## Scope
 - [ ] The diff touches only the files the PR lists, or the report explains why.
 - [ ] Nothing out of scope or on the "Log only" list was built.

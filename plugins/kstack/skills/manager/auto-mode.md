@@ -46,6 +46,15 @@ Use the same command you would hand out by hand (see **Handing out a PR** and **
 
 For a replan, use the **Handoff to planning** command with your directive added.
 
+## Never hand the user a check a command can do
+
+Human review is the most expensive check there is. Before you put anything in `for_user`, ask: could a command, a test or a fresh subagent confirm this? If yes, do not list it:
+
+- If the PR's branch exists, have a fresh subagent run the check on it now, and act on the result. A failure is a fix round, not a question.
+- If a decision in `PROJECT.md` has no test, require one: as a condition on the next PR, or in a fix round if the current PR depends on it.
+
+`for_user` may only contain what needs the user: a decision, an input only they have (an account, a URL, a key, a file), a merge they must approve, or how something looks and feels. For a review-merge stop, say what you already checked, so they only look at what a machine cannot judge.
+
 ## When to stop instead of run
 
 Stop, with the matching reason, when any of these is true:
