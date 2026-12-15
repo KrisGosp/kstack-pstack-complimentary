@@ -10,6 +10,14 @@
       "source": "./plugins/kstack",
       "description": "A manager skill that plans a project into files, and briefs that fresh team-lead sessions execute.",
       "version": "0.8.0"
+    },
+    {
+      "name": "pixi-figma-align",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/KrisGosp/figma-align-skill.git"
+      },
+      "description": "Check and fix the alignment of a PixiJS game against Figma frames, with before / after proof."
     }
   ]
 }
