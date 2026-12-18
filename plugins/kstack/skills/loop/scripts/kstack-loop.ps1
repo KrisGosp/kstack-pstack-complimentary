@@ -28,6 +28,15 @@ $nextFile = Join-Path $stateDir "next.json"
 $logFile  = Join-Path $stateDir "loop.log"
 New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
 
+# A headless session ends its turn while its subagents still run in the
+# background, and claude -p wakes it when they finish. By default it only waits
+# 10 minutes, then kills them, so a lead whose builder takes longer ends with
+# no report. Wait up to 2 hours instead. Not 0 (forever): a dev server left
+# running in the background would hang the loop.
+if (-not $env:CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS) {
+  $env:CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS = "7200000"
+}
+
 function Log($text) {
   $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $text"
   Write-Host $line

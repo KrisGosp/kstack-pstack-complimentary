@@ -15,6 +15,13 @@ NEXT_FILE="$STATE_DIR/next.json"
 LOG_FILE="$STATE_DIR/loop.log"
 mkdir -p "$STATE_DIR"
 
+# A headless session ends its turn while its subagents still run in the
+# background, and claude -p wakes it when they finish. By default it only waits
+# 10 minutes, then kills them, so a lead whose builder takes longer ends with
+# no report. Wait up to 2 hours instead. Not 0 (forever): a dev server left
+# running in the background would hang the loop.
+export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS="${CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS:-7200000}"
+
 log() { printf '%s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$LOG_FILE"; }
 
 # Each call is a new, top-level session, so leads can spawn their own subagents.

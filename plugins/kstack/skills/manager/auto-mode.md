@@ -41,10 +41,12 @@ Use the same command you would hand out by hand (see **Handing out a PR** and **
 
 - Keep the playbook name from the normal command (Feature, or Bug fix for a fix round). Do not use poteto's Autonomous run: it tells the agent to fix related problems it finds along the way, which is exactly the scope creep the out-of-scope list exists to stop. A headless session already runs until its playbook is done.
 - Add: "No one can answer questions. If you hit a product call only the user can settle, or an irreversible action, stop and put it under a 'Needs the user' heading in your report."
+- Add: 'This is a headless session: it ends when your turn ends, and you get no later turn. Wait for every subagent and background command you start, and read its result, before you end your turn. Stop any dev server you started. Write the report before you stop.'
+- Add: 'Do all work in a new git worktree off main, never in this checkout: this checkout stays on main with a clean working tree. Tell every subagent the worktree path.' Name the worktree folder and branch in the prompt.
 - Add every condition for this PR from `MANAGER.md`.
 - Use no double quotes (") anywhere in the prompt. Windows PowerShell mangles them when passing the prompt to the next session. Use single quotes or none.
 
-For a replan, use the **Handoff to planning** command with your directive added.
+For a replan, use the **Handoff to planning** command with your directive added, plus the headless line above.
 
 ## Never hand the user a check a command can do
 
@@ -86,3 +88,4 @@ Every VERIFIED PR is merged by you, including PRs the plan marks as needing the 
 - Delete any old `.kstack/next.json` first.
 - Read the newest report even if you think you know what it says. Leads run between your runs.
 - If a lead ran but wrote no report, that is `error`, not a fix round.
+- Before you write `next.json`, check that this checkout is on main with a clean working tree. If a session left it on another branch, switch back to main. If it left build output there (`node_modules/`, `.next/` and the like, ignored on the PR branch but not on main), say so in `for_user` rather than deleting it, because the loop will not start again until it is gone.
