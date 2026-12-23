@@ -25,7 +25,7 @@ Stop and wait for the user:
 ```json
 {
   "status": "stop",
-  "reason": "product-call | cut | fix-limit | review-limit | intake | done | error",
+  "reason": "try | product-call | cut | fix-limit | review-limit | time-limit | intake | done | error",
   "summary": "what happened, in 2-4 lines",
   "for_user": ["each thing to check or decide, one per item"]
 }
@@ -43,23 +43,39 @@ Use the same command you would hand out by hand (see **Handing out a PR** and **
 - Add: "No one can answer questions. If you hit a product call only the user can settle, or an irreversible action, stop and put it under a 'Needs the user' heading in your report."
 - Add: 'This is a headless session: it ends when your turn ends, and you get no later turn. Wait for every subagent and background command you start, and read its result, before you end your turn. Stop any dev server you started. Write the report before you stop.'
 - Add: 'Do all work in a new git worktree off main, never in this checkout: this checkout stays on main with a clean working tree. Tell every subagent the worktree path.' Name the worktree folder and branch in the prompt.
+- Add: 'This session is stopped after <n> minutes. Commit and push after each working step, so nothing is lost.' `<n>` is the environment variable `KSTACK_MAX_MINUTES`, or 45 if it is not set.
 - Add every condition for this PR from `MANAGER.md`.
 - Use no double quotes (") anywhere in the prompt. Windows PowerShell mangles them when passing the prompt to the next session. Use single quotes or none.
 
 For a replan, use the **Handoff to planning** command with your directive added, plus the headless line above.
 
-## Never hand the user a check a command can do
+## What the user found
 
-Human review is the most expensive check there is. Before you put anything in `for_user`, ask: could a command, a test or a fresh subagent confirm this? If yes, do not list it:
+If `.kstack/feedback.md` exists, the user tried the last PR and wrote down what they found. Handle it before anything else, as in **What the user found** in SKILL.md, then delete the file. If it says everything is fine, clear "To try" and go on.
+
+If the last stop was `try` and there is no feedback file, the user ran the loop again without comments. Take that as fine and go on.
+
+## When a session ran out of time
+
+If `.kstack/timeout.txt` exists, the script stopped the last session at the time limit. Read which one it was, delete the file, and look at what the session left in its worktree and branch.
+
+- First time for this PR: hand out one session that continues on that branch. Tell it to commit what is there, finish only what is missing, run only the checks that have no result yet, open the PR and write the report.
+- Second time for this PR: stop with `time-limit`. Say what works, what is missing, and what the time went on.
+
+## Keep the user's testing small
+
+The user tries each PR once, and that is all the testing they should have to do. The "To try" list has at most 5 items per PR. Leave out anything lint, types, build or the lead's click-through already covers.
+
+For a thorough PR, also ask of each item: could a command, a test or a fresh subagent confirm this? If yes, do not list it:
 
 - If the PR's branch exists, have a fresh subagent run the check on it now, and act on the result. A failure is a fix round, not a question.
-- If a decision in `PROJECT.md` has no test, require one: as a condition on the next PR, or in a fix round if the current PR depends on it.
+- If a decision in `PROJECT.md` that the PR touches has no test, require one: as a condition on the next PR, or in a fix round if the current PR depends on it.
 
-`for_user` may only contain what needs the user: a decision, or an input only they have (an account, a URL, a key, a file). How something looks and feels never stops the loop: add it to "Look at when done" in `MANAGER.md`, with what you already checked.
+`for_user` may only contain the "To try" list, a decision, or an input only the user has (an account, a URL, a key, a file).
 
 ## Do not stop for anything reversible
 
-The user follows poteto's rule: never block on the human for something that can be undone. Merging a VERIFIED PR can be reverted, so you merge it. Stop only for what cannot be undone or decided without the user, listed below.
+The user follows poteto's rule: never block on the human for something that can be undone. Merging a VERIFIED PR can be reverted, so you merge it first and let the user try it after. Stop only for what cannot be undone or decided without the user, listed below.
 
 ## When to stop instead of run
 
@@ -68,24 +84,27 @@ Stop, with the matching reason, when any of these is true:
 | Reason | When |
 |--------|------|
 | `intake` | `docs/PROJECT.md` does not exist. Intake needs the user. Tell them to run `/kstack:manager` without `auto`. |
+| `try` | You just merged a PR with something the user can see. Put the "To try" list in `for_user`, starting with how to open it. A PR with nothing to see, and a fix round for what the user found, do not stop the loop. |
 | `product-call` | A decision or input only the user can give is needed: a report has a "Needs the user" section, a review finding needs their call, or an input from section 6 of `PROJECT.md` is missing for the next PR. |
 | `cut` | You would cut scope. Put the proposed cut and why in `for_user`. Do not cut on your own. |
 | `fix-limit` | A PR has had 3 fix rounds (`docs/fixes/<pr>-3.md` exists) and is still not VERIFIED. List what failed each round, what you suspect, and the options: another fix round with a different approach, a cut, or a change to the bar. |
-| `review-limit` | An adversarial review loop ended with BLOCKING findings left. |
-| `done` | Every MVP PR is merged and its post-merge checks passed. Summarise what shipped, the issue list, and the "Look at when done" list. |
+| `review-limit` | BLOCKING findings are left after the review rounds, or after one replan. |
+| `time-limit` | The same PR ran out of time twice. |
+| `done` | Every MVP PR is merged. Summarise what shipped, the issue list, and the "To try" list. Use this instead of `try` for the last PR. |
 | `error` | Something you cannot work around: a missing file, a broken repo, a report that does not exist after a lead ran. |
 
 ## Merging
 
-Every VERIFIED PR is merged by you, including PRs the plan marks as needing the user's review. Those get an entry in "Look at when done" instead of a stop.
+Every VERIFIED PR is merged by you, including PRs the plan marks as needing the user's review. They try it after the merge.
 
-1. Before merging, run `git log <main sha recorded with the verdict>..origin/main`. If something landed on main since the verdict (for example a new decision in `PROJECT.md`), have a fresh subagent re-run the PR's checks against it. A failure is a fix round.
-2. Merge with `gh pr merge <number> --merge --delete-branch` and record it in the log. If the merge fails, stop with `error`.
-3. Run the PR's post-merge boxes (for example checks against the deployed site) with a fresh subagent. If one fails and main is now broken, revert the merge first (`git revert -m 1 <merge commit>`, push), then open a fix round.
+1. Thorough PR only: run `git log <main sha recorded with the verdict>..origin/main`. If something landed on main since the verdict, have a fresh subagent re-run the PR's checks against it. A failure is a fix round.
+2. Merge with `gh pr merge <number> --merge --delete-branch` and record it in the log. A merge conflict is a fix round. If the merge fails for another reason, stop with `error`.
+3. If the project is deployed, open the deployed URL once to see that it loads. Do not run a test suite against it. For a thorough PR, also run its post-merge boxes with a fresh subagent, once.
+4. If main is now broken, revert the merge first (`git revert -m 1 <merge commit>`, push), then open a fix round.
 
 ## Before you write
 
 - Delete any old `.kstack/next.json` first.
 - Read the newest report even if you think you know what it says. Leads run between your runs.
-- If a lead ran but wrote no report, that is `error`, not a fix round.
+- If a lead ran but wrote no report, that is `error`, not a fix round, unless `.kstack/timeout.txt` says it ran out of time.
 - Before you write `next.json`, check that this checkout is on main with a clean working tree. If a session left it on another branch, switch back to main. If it left build output there (`node_modules/`, `.next/` and the like, ignored on the PR branch but not on main), say so in `for_user` rather than deleting it, because the loop will not start again until it is gone.

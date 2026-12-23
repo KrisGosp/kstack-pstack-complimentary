@@ -9,6 +9,8 @@ Owner: manager. poteto-mode reads this to plan.
 <A checkable predicate. Example: "these 30 inputs produce exactly these outputs".>
 
 ## 3. How to verify
+Check level: light. <Or: light, thorough for <the parts where a mistake is expensive>.>
+
 <Real commands, inputs and flows, with the expected result of each. Where to run them.>
 
 ## 4. Scope

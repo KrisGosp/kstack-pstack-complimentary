@@ -9,6 +9,8 @@ Bulgarians often need their names and addresses in Latin letters for bookings, f
 For every row in `fixtures/official.csv` (input, expected), the converter returns exactly the expected output, both in the web UI and from `GET /api/convert?text=...`.
 
 ## 3. How to verify
+Check level: light.
+
 - `npm test` passes, including a test that reads every row of `fixtures/official.csv`.
 - `curl "localhost:3000/api/convert?text=София"` returns `{"result":"Sofia"}`.
 - `curl "localhost:3000/api/convert?text=Христина"` returns `{"result":"Hristina"}`.

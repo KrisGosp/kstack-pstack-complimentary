@@ -34,12 +34,12 @@ Found but not fixed. Revisit after the MVP.
 |----------|-------|----------|----------|
 | | | | |
 
-## Look at when done
+## To try
 
-Things a person should judge (how it looks and feels), with what the manager already checked. Never a reason to stop.
+What the user tries after a merge: how to open it, then at most 5 things per PR, the riskiest first. Clear it once they answered.
 
-| PR | Look at | Already checked |
-|----|---------|-----------------|
+| PR | Do this | Should happen |
+|----|---------|---------------|
 | | | |
 
 ## Cut or deferred

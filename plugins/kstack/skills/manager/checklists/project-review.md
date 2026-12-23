@@ -11,7 +11,8 @@ Each item exists because a real PROJECT.md failed it. Add a new item whenever a 
 
 ## Done and verification
 - [ ] Every item in "Done" can fail. No "quickly", "about", "good", "clean" or other words without a number or an exact condition. Timing has a limit in seconds and says where it is measured.
-- [ ] Every item in "Done" has a matching step in "How to verify" that checks it.
+- [ ] The check level is stated. Thorough is there only if the user asked for it or agreed to it.
+- [ ] Every item in "Done" that belongs to a thorough part has a matching step in "How to verify".
 - [ ] Every step in "How to verify" names a command, an input and an expected result, or a flow with an expected result.
 
 ## Inputs
@@ -21,7 +22,7 @@ Each item exists because a real PROJECT.md failed it. Add a new item whenever a 
 
 ## Scope and decisions
 - [ ] No open questions remain anywhere. "Later", "TBD" or "to be decided" is a failure.
-- [ ] Every MVP item is covered by "Done" or "How to verify".
+- [ ] Every MVP item is covered by "Done".
 - [ ] Nothing in the MVP contradicts "Out of scope" or a decision.
 - [ ] The deadline and hours per week can hold the MVP. If the hours look short, say so.
 

@@ -5,7 +5,7 @@ kstack adds a project manager on top of [pstack](https://github.com/cursor/plugi
 - **pstack** owns how each piece of work is done: planning, design, code and verification.
 - **kstack** owns what gets done and how much is enough: scope, deadline, priorities, what to cut, and whether each piece really passed.
 
-You talk to the manager. It writes the project brief, has poteto-mode plan it, hands out one PR at a time to a fresh poteto-mode session, and reviews every result with a second, independent agent.
+You talk to the manager. It writes the project brief, has poteto-mode plan it, hands out one PR at a time to a fresh poteto-mode session, checks each result, and gives you a short list of things to try.
 
 ## Install
 
@@ -30,16 +30,23 @@ Open your project folder in Claude Code (terminal or VS Code).
 
 **2. Run.** Run `/kstack:loop`. It plans the project, then works through it PR by PR, each in a fresh session, and stops when it needs you:
 
+- a PR you can see is merged: you get at most 5 things to try,
 - a decision or an input only you can give,
 - a proposed cut to meet the deadline,
-- a PR that failed 3 fix rounds,
+- a PR that failed 3 fix rounds or ran out of time twice,
 - the MVP is done, or something broke (including hitting your usage limit).
 
-It merges every PR that passes its independent review, since a merge can be undone. Things only a person can judge, like how a page looks, go on a "Look at when done" list instead of stopping the run.
+Each session is stopped after 45 minutes, so no step can run for hours. Its commits are kept.
 
-**3. Continue.** Deal with what it lists, then run `/kstack:loop` again.
+**3. Try it and continue.** Say in the chat what is wrong, or that it is fine. Everything you found becomes one fix round, then the loop goes on.
 
 Keep the chat open while the loop runs. Its log is in `.kstack/loop.log`.
+
+## How much gets checked
+
+**Light** is the default: lint, types, build, unit tests for tricky logic, and one click-through of what changed. No end-to-end suites, no performance checks, no review agent per PR. You find the rest by using it.
+
+**Thorough** is for parts where a mistake is expensive, such as payments, logins or data you cannot recover. An independent agent reruns those PRs' checks. Ask for it during the brief, or edit "Check level" in section 3 of `docs/PROJECT.md`.
 
 ## Prefer to drive it by hand?
 

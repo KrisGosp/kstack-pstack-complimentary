@@ -1,11 +1,13 @@
 # PR report review checklist
 
+For thorough PRs only. A light PR is not reviewed by an agent.
+
 Inputs: `docs/PROJECT.md`, the PR's section in `docs/PLAN.md`, `docs/reports/<pr>.md`, and the PR's branch.
 
-Do not trust the report. Check the real behaviour.
+Do not trust the report. Check the real behaviour, with the PR's own boxes. Do not write extra test scripts, random walks or deliberately broken builds.
 
 ## The bar
-- [ ] You ran every verification box of the PR yourself, on the PR's branch, and each one passed. A box you could not run is BLOCKING (INCONCLUSIVE).
+- [ ] You ran every verification box of the PR yourself, once, on the PR's branch, and each one passed. A box you could not run is BLOCKING (INCONCLUSIVE).
 - [ ] Every claim in the report that a box passed has evidence: a command with its output, a screenshot path, or a log. A claim without evidence is BLOCKING.
 - [ ] The PR's boxes in `PLAN.md` are ticked only where they really pass.
 

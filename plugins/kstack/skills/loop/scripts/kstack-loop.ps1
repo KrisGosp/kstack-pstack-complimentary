@@ -16,9 +16,14 @@
 
 .PARAMETER MaxSteps
   The most lead or plan sessions to start before stopping. Default 10.
+
+.PARAMETER MaxMinutes
+  The longest one session may run. Then it is stopped and the manager decides
+  how to go on. Default 45.
 #>
 param(
   [int]$MaxSteps = 10,
+  [int]$MaxMinutes = 45,
   [string]$PermissionMode = "auto"
 )
 
@@ -26,15 +31,17 @@ $ErrorActionPreference = "Stop"
 $stateDir = ".kstack"
 $nextFile = Join-Path $stateDir "next.json"
 $logFile  = Join-Path $stateDir "loop.log"
+$promptFile  = Join-Path $stateDir "prompt.txt"
+$timeoutFile = Join-Path $stateDir "timeout.txt"
+$timedOut = 124
 New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
 
 # A headless session ends its turn while its subagents still run in the
 # background, and claude -p wakes it when they finish. By default it only waits
 # 10 minutes, then kills them, so a lead whose builder takes longer ends with
-# no report. Wait up to 2 hours instead. Not 0 (forever): a dev server left
-# running in the background would hang the loop.
+# no report. Wait up to the session's time limit instead.
 if (-not $env:CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS) {
-  $env:CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS = "7200000"
+  $env:CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS = "$($MaxMinutes * 60000)"
 }
 
 function Log($text) {
@@ -43,13 +50,26 @@ function Log($text) {
   Add-Content -Path $logFile -Value $line -Encoding UTF8
 }
 
+$env:KSTACK_MAX_MINUTES = "$MaxMinutes"
+$claude = (Get-Command claude -CommandType Application | Select-Object -First 1).Source
+
 function Run-Claude($prompt) {
   # Each call is a new, top-level session, so leads can spawn their own subagents.
-  # Out-Host sends claude's output to the screen. Without it, PowerShell would
-  # return the printed text together with the exit code, and every run would
-  # look like a failure.
-  & claude -p $prompt --permission-mode $PermissionMode | Out-Host
-  return $LASTEXITCODE
+  # The prompt goes in through a file (UTF-8, no BOM), and claude runs as its own
+  # process, so it can be stopped with everything it started.
+  $path = Join-Path (Get-Location).Path $promptFile
+  [IO.File]::WriteAllText($path, $prompt, (New-Object Text.UTF8Encoding $false))
+  $p = Start-Process -FilePath $claude -ArgumentList "-p", "--permission-mode", $PermissionMode `
+    -RedirectStandardInput $path -NoNewWindow -PassThru
+  $null = $p.Handle  # without this, Windows PowerShell loses the exit code
+  if (-not $p.WaitForExit($MaxMinutes * 60000)) {
+    # cmd hides taskkill's messages: a child that is already gone is not an error.
+    cmd /c "taskkill /PID $($p.Id) /T /F >nul 2>&1"
+    $p.WaitForExit()
+    return $timedOut
+  }
+  $p.WaitForExit()
+  return $p.ExitCode
 }
 
 if (-not (Test-Path "docs/PROJECT.md")) {
@@ -62,6 +82,7 @@ for ($step = 1; $step -le $MaxSteps; $step++) {
 
   Log "Step $step - manager"
   $code = Run-Claude "/kstack:manager auto"
+  if ($code -eq $timedOut) { Log "Manager session stopped after $MaxMinutes minutes. Stopping."; exit 1 }
   if ($code -ne 0) { Log "Manager session failed (exit $code). Usage limit or error. Stopping."; exit 1 }
 
   if (-not (Test-Path $nextFile)) { Log "Manager wrote no .kstack/next.json. Stopping."; exit 1 }
@@ -83,6 +104,11 @@ for ($step = 1; $step -le $MaxSteps; $step++) {
 
   Log "Step $step - $($next.kind) $($next.pr): $($next.why)"
   $code = Run-Claude $next.prompt
+  if ($code -eq $timedOut) {
+    Log "$($next.kind) $($next.pr) stopped after $MaxMinutes minutes. The manager decides how to go on."
+    Set-Content -Path $timeoutFile -Encoding UTF8 -Value "$($next.kind) $($next.pr) stopped after $MaxMinutes minutes"
+    continue
+  }
   if ($code -ne 0) { Log "$($next.kind) session failed (exit $code). Usage limit or error. Stopping."; exit 1 }
 }
 
