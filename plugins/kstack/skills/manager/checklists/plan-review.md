@@ -21,6 +21,7 @@ Each item exists because a real plan failed it. Add a new item whenever a new ki
 - [ ] Each PR fits one session of about 30 minutes.
 
 ## Each PR
+- [ ] Uses the layout the dashboard reads: `## PR1: <title>`, then Batch, Check level, Depends on, Goal, Builds, Touches, Verify.
 - [ ] A light PR has 1 to 3 verification boxes, and none is an end-to-end suite, a performance check or a post-merge check. More than that is BLOCKING.
 - [ ] Only the parts `PROJECT.md` names as thorough are marked `Check level: thorough`. Each of those has a live box with a concrete scenario and a pass predicate.
 - [ ] Every verification box can fail. No unmeasured words like "fast" or "works well".

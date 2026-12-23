@@ -41,12 +41,21 @@ stop_claude() {
 }
 trap 'stop_claude; exit 130' INT TERM
 
+# Tells the dashboard which session runs now, so it can follow the right log.
+save_session() {
+  jq -n --arg state "$1" --arg id "$2" --arg kind "$3" --arg pr "$4" --argjson pid "$$" --argjson minutes "$KSTACK_MAX_MINUTES" \
+    --arg started "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    '{state: $state, id: $id, kind: $kind, pr: $pr, pid: $pid, minutes: $minutes, started: $started}' > "$STATE_DIR/session.json"
+}
+
 run_claude() {
-  local deadline code
+  local deadline code id
+  id=$(uuidgen | tr 'A-Z' 'a-z')
+  save_session running "$id" "$2" "$3"
   printf '%s' "$1" > "$PROMPT_FILE"
   deadline=$((SECONDS + KSTACK_MAX_MINUTES * 60))
   set -m
-  claude -p --permission-mode "$PERMISSION_MODE" < "$PROMPT_FILE" &
+  claude -p --session-id "$id" --permission-mode "$PERMISSION_MODE" < "$PROMPT_FILE" &
   claude_pid=$!
   set +m
   while kill -0 "$claude_pid" 2>/dev/null; do
@@ -66,12 +75,13 @@ run_claude() {
 
 command -v jq >/dev/null || { log "jq is not installed. Stopping."; exit 1; }
 [ -f docs/PROJECT.md ] || { log "No docs/PROJECT.md. Run /kstack:manager by hand first; intake needs you."; exit 1; }
+trap 'save_session stopped "" "" ""' EXIT
 
 for ((step = 1; step <= MAX_STEPS; step++)); do
   rm -f "$NEXT_FILE"
 
   log "Step $step - manager"
-  run_claude "/kstack:manager auto"
+  run_claude "/kstack:manager auto" manager ""
   code=$?
   [ "$code" -ne "$TIMED_OUT" ] || { log "Manager session stopped after $KSTACK_MAX_MINUTES minutes. Stopping."; exit 1; }
   [ "$code" -eq 0 ] || { log "Manager session failed (exit $code). Usage limit or error. Stopping."; exit 1; }
@@ -91,9 +101,11 @@ for ((step = 1; step <= MAX_STEPS; step++)); do
     log "next.json has no valid status or prompt. Stopping."; exit 1
   fi
 
-  what="$(jq -r '.kind' "$NEXT_FILE") $(jq -r '.pr' "$NEXT_FILE")"
+  kind=$(jq -r '.kind // empty' "$NEXT_FILE")
+  pr=$(jq -r '.pr // empty' "$NEXT_FILE")
+  what="$kind $pr"
   log "Step $step - $what: $(jq -r '.why' "$NEXT_FILE")"
-  run_claude "$prompt"
+  run_claude "$prompt" "$kind" "$pr"
   code=$?
   if [ "$code" -eq "$TIMED_OUT" ]; then
     log "$what stopped after $KSTACK_MAX_MINUTES minutes. The manager decides how to go on."

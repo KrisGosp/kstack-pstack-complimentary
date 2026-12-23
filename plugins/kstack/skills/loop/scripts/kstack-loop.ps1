@@ -33,6 +33,7 @@ $nextFile = Join-Path $stateDir "next.json"
 $logFile  = Join-Path $stateDir "loop.log"
 $promptFile  = Join-Path $stateDir "prompt.txt"
 $timeoutFile = Join-Path $stateDir "timeout.txt"
+$sessionFile = Join-Path $stateDir "session.json"
 $timedOut = 124
 New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
 
@@ -53,13 +54,22 @@ function Log($text) {
 $env:KSTACK_MAX_MINUTES = "$MaxMinutes"
 $claude = (Get-Command claude -CommandType Application | Select-Object -First 1).Source
 
-function Run-Claude($prompt) {
+# Tells the dashboard which session runs now, so it can follow the right log.
+function Save-Session($state, $id, $kind, $pr) {
+  $json = @{ state = $state; id = $id; kind = $kind; pr = $pr; pid = $PID; minutes = $MaxMinutes
+    started = [DateTime]::UtcNow.ToString("o") } | ConvertTo-Json
+  [IO.File]::WriteAllText((Join-Path (Get-Location).Path $sessionFile), $json)
+}
+
+function Run-Claude($prompt, $kind, $pr) {
+  $id = [guid]::NewGuid().ToString()
+  Save-Session "running" $id $kind $pr
   # Each call is a new, top-level session, so leads can spawn their own subagents.
   # The prompt goes in through a file (UTF-8, no BOM), and claude runs as its own
   # process, so it can be stopped with everything it started.
   $path = Join-Path (Get-Location).Path $promptFile
   [IO.File]::WriteAllText($path, $prompt, (New-Object Text.UTF8Encoding $false))
-  $p = Start-Process -FilePath $claude -ArgumentList "-p", "--permission-mode", $PermissionMode `
+  $p = Start-Process -FilePath $claude -ArgumentList "-p", "--session-id", $id, "--permission-mode", $PermissionMode `
     -RedirectStandardInput $path -NoNewWindow -PassThru
   $null = $p.Handle  # without this, Windows PowerShell loses the exit code
   if (-not $p.WaitForExit($MaxMinutes * 60000)) {
@@ -77,11 +87,12 @@ if (-not (Test-Path "docs/PROJECT.md")) {
   exit 1
 }
 
+try {
 for ($step = 1; $step -le $MaxSteps; $step++) {
   Remove-Item -ErrorAction SilentlyContinue $nextFile
 
   Log "Step $step - manager"
-  $code = Run-Claude "/kstack:manager auto"
+  $code = Run-Claude "/kstack:manager auto" "manager" ""
   if ($code -eq $timedOut) { Log "Manager session stopped after $MaxMinutes minutes. Stopping."; exit 1 }
   if ($code -ne 0) { Log "Manager session failed (exit $code). Usage limit or error. Stopping."; exit 1 }
 
@@ -103,7 +114,7 @@ for ($step = 1; $step -le $MaxSteps; $step++) {
   }
 
   Log "Step $step - $($next.kind) $($next.pr): $($next.why)"
-  $code = Run-Claude $next.prompt
+  $code = Run-Claude $next.prompt $next.kind $next.pr
   if ($code -eq $timedOut) {
     Log "$($next.kind) $($next.pr) stopped after $MaxMinutes minutes. The manager decides how to go on."
     Set-Content -Path $timeoutFile -Encoding UTF8 -Value "$($next.kind) $($next.pr) stopped after $MaxMinutes minutes"
@@ -114,3 +125,4 @@ for ($step = 1; $step -le $MaxSteps; $step++) {
 
 Log "Reached $MaxSteps steps without a stop. Stopping so you can look."
 exit 0
+} finally { Save-Session "stopped" "" "" "" }

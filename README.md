@@ -40,6 +40,8 @@ Each session is stopped after 45 minutes, so no step can run for hours. Its comm
 
 **3. Try it and continue.** Say in the chat what is wrong, or that it is fine. Everything you found becomes one fix round, then the loop goes on.
 
+**Watch it.** The loop gives you a link to a dashboard on your own computer: the whole project, the current batch and the current PR, what is happening right now, and the list of things to try, where you mark what works and what is broken. It uses no tokens. It needs [Node.js](https://nodejs.org); without it the loop runs the same.
+
 Keep the chat open while the loop runs. Its log is in `.kstack/loop.log`.
 
 ## How much gets checked

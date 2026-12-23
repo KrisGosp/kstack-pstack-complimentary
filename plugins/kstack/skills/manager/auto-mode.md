@@ -44,6 +44,7 @@ Use the same command you would hand out by hand (see **Handing out a PR** and **
 - Add: 'This is a headless session: it ends when your turn ends, and you get no later turn. Wait for every subagent and background command you start, and read its result, before you end your turn. Stop any dev server you started. Write the report before you stop.'
 - Add: 'Do all work in a new git worktree off main, never in this checkout: this checkout stays on main with a clean working tree. Tell every subagent the worktree path.' Name the worktree folder and branch in the prompt.
 - Add: 'This session is stopped after <n> minutes. Commit and push after each working step, so nothing is lost.' `<n>` is the environment variable `KSTACK_MAX_MINUTES`, or 45 if it is not set.
+- Add: 'Keep the user's dashboard current. Before you start, write your 4 to 8 steps to <this checkout>/.kstack/steps/<pr>.md, one per line, each starting with - [ ] and a few plain words. When you start a step, change its mark to [>]. When it is done, change it to [x] right then, not at the end. Replace the file if it already exists. It is the only file you write in this checkout, and subagents never touch it.' Write the checkout as an absolute path.
 - Add every condition for this PR from `MANAGER.md`.
 - Use no double quotes (") anywhere in the prompt. Windows PowerShell mangles them when passing the prompt to the next session. Use single quotes or none.
 
