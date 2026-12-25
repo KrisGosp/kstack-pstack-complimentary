@@ -1,6 +1,7 @@
 // The kstack dashboard. Run it from the project folder: node server.mjs
 // It only reads files, uses no Claude tokens, and answers only this computer.
-// The one thing it writes is .kstack/feedback.md, when you save what you found.
+// It writes two files, both in .kstack: feedback.md when you save what you found,
+// and mode.json when you change how often you check. The manager applies them.
 import http from "node:http";
 import fs from "node:fs";
 import os from "node:os";
@@ -12,6 +13,7 @@ const state = path.join(root, ".kstack");
 const page = path.join(path.dirname(fileURLToPath(import.meta.url)), "index.html");
 const logsRoot = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude"), "projects");
 const MARK = "<!-- from the dashboard -->";
+const MODES = ["every-pr", "checkpoints", "hands-off"];
 
 const read = (...p) => {
   try { return fs.readFileSync(path.join(root, ...p), "utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n"); } catch { return ""; }
@@ -65,7 +67,10 @@ function readManager() {
   }
   const issues = rows(section(text, "Issue list")).slice(1).filter((r) => r[1])
     .map(([pr, issue, severity]) => ({ pr, issue, severity }));
-  return { schedule, issues };
+  const how = section(text, "Mode");
+  const mode = how.match(/^Mode:\W*([a-z-]+)/m)?.[1];
+  const checkpoints = rows(how).filter((r) => /^PR\d+$/.test(r[0])).map(([pr, why = "", result = ""]) => ({ pr, why, result }));
+  return { schedule, issues, mode: MODES.includes(mode) ? mode : null, checkpoints };
 }
 
 function readLog() {
@@ -149,26 +154,43 @@ function readLive(id) {
   return { now: now.filter((p) => !p.agent)[0] || now[0] || null, recent: follow.recent.slice(-25).reverse(), last: follow.last };
 }
 
+// A change the manager has not applied yet.
+function askedMode() {
+  const o = readJson(".kstack", "mode.json") || {};
+  return { mode: MODES.includes(o.mode) ? o.mode : undefined, after: Array.isArray(o.after) ? o.after.filter((x) => /^PR\d+$/.test(x)) : undefined };
+}
+
+// Who tries the app after this PR: "you", "agent", or nobody.
+function checkAfter(id, last, mode, checkpoints, after) {
+  const row = checkpoints.find((c) => c.pr === id);
+  const open = after ? after.includes(id) : !!row;
+  const by = row?.result ? (/^tested/i.test(row.result) ? "agent" : "you")
+    : id === last || mode === "every-pr" ? "you" : open ? (mode === "hands-off" ? "agent" : "you") : "";
+  return { by, why: row?.why || "", result: row?.result || "", last: id === last };
+}
+
 const share = (list) => list.reduce((n, s) => n + (s.state === "done" ? 1 : s.state === "now" ? 0.5 : 0), 0) / (list.length || 1);
 
 function snapshot() {
   const session = readJson(".kstack", "session.json");
   const running = !!session && session.state === "running" && alive(session.pid);
   const next = readJson(".kstack", "next.json");
-  const { schedule, issues } = readManager();
+  const { schedule, issues, mode: savedMode, checkpoints } = readManager();
+  const asked = askedMode(), mode = asked.mode || savedMode;
   const log = readLog();
-  const prs = readPlan().map((p) => {
+  const plan = readPlan(), last = plan.at(-1)?.id;
+  const prs = plan.map((p) => {
     const s = schedule[p.id] || {};
     const steps = boxes(read(".kstack", "steps", `${p.id}.md`));
     const report = read("docs", "reports", `${p.id}.md`);
     const merged = /\bVERIFIED\b/.test(s.verdict || "") && !/NOT VERIFIED/.test(s.verdict);
     const active = running && session.pr === p.id;
-    const status = active ? (session.kind === "fix" ? "fixing" : "building")
+    const status = active ? (session.kind === "fix" ? "fixing" : session.kind === "check" ? "checking" : "building")
       : merged ? "merged"
       : steps.length || report || log.minutes[p.id] ? (running && session.kind === "manager" ? "checking" : "paused")
       : "waiting";
-    const progress = merged && !active ? 1 : Math.min(0.95, steps.length ? share(steps) : active ? share(p.boxes) : 0);
-    return { ...p, steps, status, progress, report: report.slice(0, 20000), estimate: s.estimate || "", actual: s.actual || "",
+    const progress = merged && (!active || session.kind === "check") ? 1 : Math.min(0.95, steps.length ? share(steps) : active ? share(p.boxes) : 0);
+    return { ...p, steps, status, progress, merged, check: checkAfter(p.id, last, mode, checkpoints, asked.after), report: report.slice(0, 20000), estimate: s.estimate || "", actual: s.actual || "",
       verdict: s.verdict || "", minutes: Math.round(log.minutes[p.id] || 0), batch: p.batch || `Batch ${s.batch || 1}` };
   });
   const batches = [];
@@ -183,7 +205,7 @@ function snapshot() {
   return {
     project: read("docs", "PROJECT.md").match(/^# (.+)$/m)?.[1] || path.basename(root),
     now: Date.now(), running, session: running ? session : null, current: current?.id || null, stopped,
-    prs, batches, issues, log: log.lines, hasPlan: prs.length > 0,
+    mode, modeWaiting: !!(asked.mode || asked.after), prs, batches, issues, log: log.lines, hasPlan: prs.length > 0,
     live: running ? readLive(session.id) : null,
     feedback: read(".kstack", "feedback.md").replace(MARK, "").trim(),
   };
@@ -196,6 +218,16 @@ function saveFeedback(text) {
   const kept = old.split(MARK)[0].trim();
   fs.mkdirSync(state, { recursive: true });
   fs.writeFileSync(file, `${kept ? kept + "\n\n" : ""}${MARK}\n${text.trim()}\n`);
+}
+
+function saveMode({ mode, after }) {
+  if (mode !== undefined && !MODES.includes(mode)) return false;
+  if (after !== undefined && !(Array.isArray(after) && after.every((x) => typeof x === "string" && /^PR\d+$/.test(x)))) return false;
+  if (mode === undefined && after === undefined) return false;
+  const old = askedMode();
+  fs.mkdirSync(state, { recursive: true });
+  fs.writeFileSync(path.join(state, "mode.json"), JSON.stringify({ mode: mode ?? old.mode, after: after ?? old.after }) + "\n");
+  return true;
 }
 
 let port = 4700 + [...root.toLowerCase()].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 1000, 7);
@@ -215,13 +247,15 @@ const server = http.createServer((req, res) => {
     if (req.method === "GET" && req.url === "/") return send(200, "text/html; charset=utf-8", fs.readFileSync(page));
     if (req.method === "GET" && req.url === "/state") return send(200, "application/json", JSON.stringify(snapshot()));
     if (req.method === "GET" && req.url === "/who") return send(200, "text/plain", encodeURIComponent(root));
-    if (req.method === "POST" && req.url === "/feedback" && req.headers["content-type"] === "application/json") {
+    if (req.method === "POST" && ["/feedback", "/mode"].includes(req.url) && req.headers["content-type"] === "application/json") {
       let body = "";
       req.setEncoding("utf8");
       req.on("data", (d) => { body += d; if (body.length > 100000) req.destroy(); });
       req.on("end", () => {
         try {
-          const { text } = JSON.parse(body);
+          const sent = JSON.parse(body);
+          if (req.url === "/mode") return saveMode(sent || {}) ? send(200, "application/json", "{}") : send(400, "text/plain", "Not a mode");
+          const { text } = sent;
           if (typeof text !== "string" || !text.trim()) return send(400, "text/plain", "Nothing to save");
           saveFeedback(text);
           send(200, "application/json", "{}");

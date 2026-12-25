@@ -15,14 +15,14 @@
   Logs go to .kstack/loop.log.
 
 .PARAMETER MaxSteps
-  The most lead or plan sessions to start before stopping. Default 10.
+  The most plan, lead, fix or tester sessions to start before stopping. Default 30.
 
 .PARAMETER MaxMinutes
   The longest one session may run. Then it is stopped and the manager decides
   how to go on. Default 45.
 #>
 param(
-  [int]$MaxSteps = 10,
+  [int]$MaxSteps = 30,
   [int]$MaxMinutes = 45,
   [string]$PermissionMode = "auto"
 )

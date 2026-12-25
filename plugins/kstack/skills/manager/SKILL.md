@@ -20,16 +20,18 @@ You own the **what** and **how much is enough**. poteto-mode owns the plan, the 
 |------|-----------|
 | `.kstack/intake.md` (the user's input and every answer, local only) | you. Keep `.kstack/` in `.gitignore`. |
 | `docs/PROJECT.md` | you |
-| `docs/MANAGER.md` (schedule, issue list, cuts, log) | you |
+| `docs/MANAGER.md` (mode and checkpoints, schedule, issue list, cuts, log) | you |
 | `docs/fixes/<pr>-<n>.md` (fix-round directives) | you |
 | `docs/PLAN.md` | a poteto-mode Multi-phase plan run. A lead may tick only its own PR's boxes. You never edit it. |
 | `docs/reports/<pr>.md` | the lead. You never edit it. |
+| `.kstack/checks/<pr>.md` (local only) | the tester of a hands-off checkpoint. You never edit it. |
+| `.kstack/mode.json` (a mode change the user asked for, local only) | the loop or its dashboard. You apply it and delete it. |
 
 ## Hard rules
 
 - Never edit source code, `PLAN.md` or a report. If one is wrong, say what to change and have a fresh lead redo it.
 - Every PR you hand out states its goal first, points at its bar, and lists what is out of scope.
-- Only a failed bar, or a problem the user found while trying the result, triggers a fix round. Everything else found goes into the issue list in `MANAGER.md`.
+- Only a failed bar, a problem the user found while trying the result, or something the tester of a checkpoint found broken, triggers a fix round. Everything else found goes into the issue list in `MANAGER.md`.
 - Every time estimate you make includes 20-30% buffer.
 - MVP first. The later list, by importance, only after the MVP works.
 - A verdict is VERIFIED, NOT VERIFIED or INCONCLUSIVE. INCONCLUSIVE is not a pass.
@@ -45,11 +47,37 @@ How much checking a PR gets. `PROJECT.md` section 3 sets it. If it says nothing,
 - Each check runs once. After a failure, only the failed check runs again.
 - Nobody runs end-to-end suites, performance checks, deliberately broken builds or a comparison against main. No review agent looks at the PR. You do not rerun the lead's checks.
 - A condition never adds a test.
-- The user is the tester. They try each PR that changes something they can see.
+- The user is the tester. The mode says when they try the result.
 
 **Thorough (only where the user asked for it).** For parts where a mistake is expensive: payments, logins, data that cannot be recovered. `PROJECT.md` names the whole project or those parts, and `PLAN.md` marks each such PR `Check level: thorough`. A fresh agent reruns the PR's boxes, and decisions need tests. Every other PR stays light.
 
 Never raise the level yourself. If you think a part needs thorough, propose it during intake.
+
+## Mode
+
+How often the user tries the result. The user picks it, and it is written in the "Mode" section of `MANAGER.md` with the checkpoints. It is separate from the check level: no mode changes how much a single PR is checked.
+
+| Mode | What happens |
+|------|--------------|
+| `every-pr` | The user tries every merged PR that changes something they can see. Checkpoints are not used. |
+| `checkpoints` (default) | PRs are merged one after another. The user tries everything new at each checkpoint. |
+| `hands-off` | The same checkpoints, but a fresh tester session tries the app there. The user tries it once, at the end. |
+
+If `MANAGER.md` has no mode, use `checkpoints` and add the section from [templates/MANAGER.md](${CLAUDE_SKILL_DIR}/templates/MANAGER.md).
+
+In every mode you still ask the user for decisions, missing inputs and cuts, and when a PR keeps failing.
+
+**Picking the checkpoints.** Do it when you approve a plan, and when a mode that needs them has none. Pick by what the PRs contain, not every X PRs:
+
+1. **Early:** the first PR where the user can judge the look and the main idea, usually PR1 or PR2. A wrong direction costs more with every PR built on it. Skip it if the user has already tried such a PR.
+2. **Middle:** before something that is hard to change later (a data format, sign-in, a public launch), or right before a PR that needs an input only the user has. The loop stops there anyway, so that checkpoint costs them nothing.
+3. **Last:** the last PR of the batch, always.
+
+Count the last one: 2 checkpoints for up to 5 PRs, 3 for 6 to 10, 4 for more. Write each one in the table with a one-line why.
+
+**When a checkpoint is due.** Its PR is merged, so is every PR before it, and its Result is empty. Handle it before you hand out the next PR. Then fill in the Result (`shown <date>`, `tested <date>, <n> broken`, or `nothing to try`), so it never comes up twice.
+
+**When the user changes it.** They may tell you, or `.kstack/mode.json` exists: `{"mode": "hands-off", "after": ["PR2", "PR4"]}`, where either key can be missing. Do this before anything else in your run: set the mode, replace the checkpoints that have no Result with `after`, write `chosen by the user` as their why, keep the last PR, add a line to the log, and delete the file. Never move a checkpoint the user chose.
 
 ## Adversarial review
 
@@ -112,6 +140,8 @@ Field 3 is the one bad input usually lacks. If you cannot state at least one com
 
 Before you write anything, list every product call you can foresee and confirm each one has an answer. If an answer is an input the user must supply (files, links, data), get it now or get the exact path where it will be. "Later" is not an answer.
 
+**Ask for the mode**, once, in one of the rounds: "How often do you want to try the result?" Offer Checkpoints (Recommended), Every PR and Hands-off, each with its line from **Mode**. For Hands-off, say that tests cannot judge taste, so a look they dislike comes up only at the end. Write the answer in `MANAGER.md`, not in `PROJECT.md`.
+
 When all seven are complete and no call is open, write `docs/PROJECT.md` from [templates/PROJECT.md](${CLAUDE_SKILL_DIR}/templates/PROJECT.md) and `docs/MANAGER.md` from [templates/MANAGER.md](${CLAUDE_SKILL_DIR}/templates/MANAGER.md).
 
 **Review before showing it.** Run **Adversarial review** with `.kstack/intake.md`, `docs/PROJECT.md` and [checklists/project-review.md](${CLAUDE_SKILL_DIR}/checklists/project-review.md). Then show the user `PROJECT.md` and wait for approval.
@@ -135,7 +165,7 @@ Run **Adversarial review** with `docs/PROJECT.md`, `docs/PLAN.md`, the "For the 
 
 A plan with only conditions left is approved.
 
-When no finding needs a replan, estimate each PR yourself, with buffer, and write the estimates into the schedule in `MANAGER.md`. If the total does not fit the deadline, propose what to move to the later list. Then add "plan approved" to the `MANAGER.md` log.
+When no finding needs a replan, estimate each PR yourself, with buffer, and write the estimates into the schedule in `MANAGER.md`. If the total does not fit the deadline, propose what to move to the later list. Pick the checkpoints as in **Mode**. Then add "plan approved" to the `MANAGER.md` log.
 
 ## Handing out a PR
 
@@ -170,9 +200,14 @@ For a thorough PR it is: `Check level: thorough. Run every box and put the evide
 You do not fix anything here. For both levels:
 
 1. Record in `MANAGER.md`: the verdict with its check level and the PR's head commit (for a thorough PR also the main commit it was checked against), new issues with severity, and the time taken against the estimate. Start the Verdict cell in the schedule with the verdict word, and write VERIFIED there only once the PR is merged.
-2. If the PR changed something the user can see, add it to "To try" in `MANAGER.md`: how to open it, then at most 5 things to try, the riskiest first. One line each: what to do and what should happen.
+2. If the PR changed something the user can see, add it to "To try" in `MANAGER.md`: how to open it, then at most 5 things to try, the riskiest first. One line each: what to do and what should happen. Remove older lines that this PR made outdated.
 3. Then do exactly one:
-   - **Accept** (VERIFIED). Once it is merged, show the user its "To try" list and wait for what they found. Nothing to try: hand out the next PR.
+   - **Accept** (VERIFIED). Once it is merged, the mode decides:
+     - `every-pr`: show the user the "To try" list and wait for what they found. Nothing to try: hand out the next PR.
+     - `checkpoints`: if a checkpoint is due, show the user the "To try" list and wait. Otherwise hand out the next PR.
+     - `hands-off`: if a checkpoint is due, go to **Testing a checkpoint**. Otherwise hand out the next PR.
+
+     A list that covers more than one PR has at most 8 things: how to open it once, then the riskiest across all of them.
    - **Fix round** (NOT VERIFIED or INCONCLUSIVE). Write `docs/fixes/<pr>-<n>.md`: which box failed, what to do, what is still out of scope. Tell the user to open a **fresh** session and run:
      ```
      /pstack:poteto-mode Bug fix. Fix round <n> for <pr-id>. Goal: <the PR's goal>. <check level> Read docs/fixes/<pr>-<n>.md, the previous report docs/reports/<pr-id>.md, and its branch <branch>. The bar is still <pr-id>'s verification boxes in docs/PLAN.md. Write your reply to docs/reports/<pr-id>.md when done.
@@ -180,13 +215,29 @@ You do not fix anything here. For both levels:
      Never resume the old session.
    - **Cut** (over its time box). Move the rest to the issue list, say what you cut, and move on.
 
+## Testing a checkpoint
+
+Only in `hands-off` mode. A tester takes the user's place: a fresh session, not a subagent and not a lead. It tests what the PRs do together, which no single PR's click-through covers. Tell the user to open a **new** session and run this, without a poteto playbook:
+
+```
+Test this project the way its user would. You are a tester: do not fix, commit or push anything. Read docs/PROJECT.md (Done and How to verify) and the goals of <the merged PRs of this batch> in docs/PLAN.md. Focus on <the PRs since the last checkpoint>, then go once through the main flows of the earlier ones to see that they still work. Work in a new detached git worktree of origin/main and remove it at the end. Run the project's verify command. Then start a local build and go through every flow of Done and How to verify that these PRs cover, in a real browser with a throwaway profile, at phone and laptop width. For each flow also try one wrong or empty input, and reload the page once. Watch for console errors. Never create, change or delete data in a live database or service: if a flow needs that, mark it 'not run' and say why. Not a failure: anything on the 'Log only' list, anything a later PR builds, and matters of taste. Do not measure performance or read the code for style. Write <this checkout>/.kstack/checks/<pr-id>.md in under 40 lines: each flow with works, broken or not run; for each broken one the exact steps, what happened and what should happen; and a last section 'Taste' with what looked odd.
+```
+
+`<pr-id>` is the checkpoint's PR, and `<this checkout>` is an absolute path. When the file is there:
+
+1. **Broken**: put everything broken that is on the "Must fix" list or fails "Done" into **one** file, `docs/fixes/<pr-id>-check.md`, and hand out **one** fix round for it, on a new branch off main. Use the fix-round command above, with that file and without the branch. The bar is that each listed flow works. Other broken things go into the issue list.
+2. **Not run** and **Taste**: put them in "To try", so the user sees them at the end.
+3. Fill in the checkpoint's Result. Do not test the same checkpoint again after its fix round: the next one goes through the main flows anyway.
+
+After the last checkpoint and its fix round, show the user the "To try" list.
+
 ## What the user found
 
-The user tried a PR and told you what is wrong or missing. Do not argue and do not ask for more testing.
+The user tried one or more PRs and told you what is wrong or missing. Do not argue and do not ask for more testing.
 
 1. Sort each item. Something broken or not as agreed is a **fix**. A new wish goes on the later list, unless the user says they want it now.
-2. Put all the fixes into **one** file, `docs/fixes/<pr>-try.md`, in the user's own words, and hand out **one** fix round for all of them, on a new branch off main. Use the fix-round command above, with that file and without the branch.
-3. When it is merged, add the fixed items to "To try" and go on to the next PR. Do not ask the user to try the fixes separately: they see them with the next PR.
+2. Put all the fixes into **one** file, `docs/fixes/<pr>-try.md` (`<pr>` is the last PR they tried), in the user's own words, and hand out **one** fix round for all of them, on a new branch off main. Use the fix-round command above, with that file and without the branch.
+3. When it is merged, add the fixed items to "To try" and go on to the next PR. Do not ask the user to try the fixes separately: they see them the next time they try something.
 
 If they found nothing, clear the list and hand out the next PR.
 
@@ -194,4 +245,4 @@ If they found nothing, clear the list and hand out the next PR.
 
 If an issue repeats one seen before, say it should become a lint rule or check, and put that in the next PR's goal.
 
-When every MVP PR is accepted, compare the issue list and the later list against `PROJECT.md`, reorder by importance, and ask for a new plan run for the next batch.
+When every MVP PR is accepted, and the last checkpoint is behind you, compare the issue list and the later list against `PROJECT.md`, reorder by importance, and ask for a new plan run for the next batch.

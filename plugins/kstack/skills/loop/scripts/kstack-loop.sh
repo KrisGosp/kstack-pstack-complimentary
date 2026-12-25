@@ -5,13 +5,14 @@
 # Usually started by /kstack:loop. To run it by hand, from your project folder:
 #   <kstack plugin>/skills/loop/scripts/kstack-loop.sh [max-steps] [max-minutes]
 #
+# max-steps (default 30) is the most plan, lead, fix or tester sessions to start.
 # A session that runs longer than max-minutes (default 45) is stopped, and the
 # manager decides how to go on.
 #
 # Needs: claude, jq. Logs go to .kstack/loop.log.
 set -uo pipefail
 
-MAX_STEPS="${1:-10}"
+MAX_STEPS="${1:-30}"
 export KSTACK_MAX_MINUTES="${2:-45}"
 PERMISSION_MODE="${KSTACK_PERMISSION_MODE:-auto}"
 STATE_DIR=".kstack"

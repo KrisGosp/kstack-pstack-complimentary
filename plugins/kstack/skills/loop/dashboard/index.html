@@ -76,6 +76,13 @@ summary .say { color: var(--soft); font-size: .92rem; white-space: nowrap; }
 .inside li.now::before { background: var(--live); border-color: var(--ink); }
 .inside li.now { font-weight: 600; }
 .inside li.item::before { width: 6px; height: 6px; border: 0; background: var(--soft); margin: 0; left: 6px; }
+.flag { font-size: .85rem; white-space: nowrap; border: 2px solid var(--live); border-radius: 6px; padding: 0 8px; }
+.flag.over { border-color: var(--track); color: var(--soft); }
+.plain, .modes button { border: 2px solid var(--soft); background: transparent; border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+.plain { margin-top: 14px; }
+.modes { display: flex; flex-wrap: wrap; gap: 8px; }
+.modes button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+#mode p { margin: 10px 0 0; color: var(--soft); font-size: .93rem; }
 .facts { color: var(--soft); font-size: .92rem; }
 .report { white-space: pre-wrap; font: .9rem/1.5 var(--text); max-height: 320px; overflow: auto; margin: 0; overflow-wrap: anywhere; }
 
@@ -115,6 +122,9 @@ textarea { width: 100%; min-height: 74px; margin: 10px 0; padding: 9px; border: 
 <main class="wrap main">
   <section><h2>Tasks</h2><div id="route"></div></section>
   <aside><section class="turn" id="turn" hidden></section>
+    <section id="mode"><h2>How often you check</h2>
+      <div class="modes"><button type="button" data-mode="every-pr">Every PR</button><button type="button" data-mode="checkpoints">Checkpoints</button><button type="button" data-mode="hands-off">Hands-off</button></div>
+      <p id="mode-says"></p><p id="mode-saved" role="status"></p></section>
     <section><h2>What just happened</h2><ul class="feed" id="feed"></ul></section>
     <section id="issues" hidden></section></aside>
 </main>
@@ -133,6 +143,8 @@ const hm = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: 
 const SAY = { merged: "Merged", building: "Building", fixing: "Fixing", checking: "Being checked", paused: "Paused", waiting: "Waiting" };
 const STOP = { try: "Ready for you to try", done: "All tasks are merged", "product-call": "A decision for you", cut: "A cut to approve",
   "fix-limit": "Stuck after 3 fix rounds", "review-limit": "The review found problems left", "time-limit": "Ran out of time twice", intake: "The brief is missing", error: "Something broke" };
+const MODE = { "every-pr": "You try each PR you can see before the next one starts.", checkpoints: "You try everything new at the marked tasks. Open a task to move a checkpoint.",
+  "hands-off": "An agent tests the app at the marked tasks. You try it once, at the end." };
 let s = null, offset = 0;
 const seen = {}, openNow = new Set(), closed = new Set();
 const changed = (key, value) => { const v = JSON.stringify(value); if (seen[key] === v) return false; seen[key] = v; return true; };
@@ -171,20 +183,46 @@ function drawZoom() {
   aim();
 }
 const list = (title, items, cls) => items.length ? [el("h3", { textContent: title }), el("ul", {}, ...items.map((x) => el("li", { className: cls || x.state, textContent: x.text || x })))] : [];
+async function saveMode(change) {
+  try {
+    const r = await fetch("/mode", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(change) });
+    if (!r.ok) throw new Error(await r.text());
+    $("mode-saved").textContent = "Saved.";
+  } catch (e) { $("mode-saved").textContent = `Not saved: ${e.message}`; }
+}
+function drawMode() {
+  document.querySelectorAll("#mode button").forEach((b) => b.ariaPressed = String(b.dataset.mode === s.mode));
+  $("mode-says").textContent = MODE[s.mode] || "Not chosen yet. Checkpoints is the default.";
+  if (s.modeWaiting) $("mode-saved").textContent = "Your change counts from the next manager step.";
+  else if (seen.waiting) $("mode-saved").textContent = "Your change is in use.";
+  seen.waiting = s.modeWaiting || seen.waiting;
+}
+function flag(c) {
+  return c.by && s.mode !== "every-pr" ? el("span", { className: `flag${c.result ? " over" : ""}`, textContent: c.by === "agent" ? (c.result ? "Agent tested" : "Agent tests") : c.result ? "You tried it" : "You try it" }) : null;
+}
+// The last task is always a checkpoint, and one that is behind you cannot move.
+function mover(p) {
+  if (!["checkpoints", "hands-off"].includes(s.mode) || p.merged || p.check.last || p.check.result) return null;
+  return el("button", { type: "button", className: "plain", textContent: p.check.by ? "Remove this checkpoint" : "Make this a checkpoint", onclick() {
+    const open = s.prs.filter((x) => x.check.by && !x.check.result && x.id !== p.id).map((x) => x.id);
+    saveMode({ after: p.check.by ? open : s.prs.map((x) => x.id).filter((id) => id === p.id || open.includes(id)) });
+  } });
+}
 function drawRoute() {
-  if (!changed("route", [s.prs, s.current])) return;
+  if (!changed("route", [s.prs, s.current, s.mode])) return;
   if (!s.prs.length) { $("route").replaceChildren(el("p", { className: "empty", textContent: s.running ? "The plan is being written. Tasks appear here when it is saved." : "No plan yet. Run /kstack:loop to write one." })); return; }
   const out = []; let last = null;
   s.prs.forEach((p, i) => {
     if (p.batch !== last && s.batches.length > 1) out.push(el("div", { className: "batch", textContent: p.batch })); last = p.batch;
     const here = p.id === s.current && p.status !== "merged";
     const took = p.minutes ? `${p.minutes} min` : p.actual;
-    const facts = [p.level && `Checks: ${p.level}`, p.depends && `Depends on: ${p.depends}`, p.estimate && `Estimate: ${p.estimate}`, took && `Took: ${took}`].filter(Boolean);
+    const facts = [p.level && `Checks: ${p.level}`, p.depends && `Depends on: ${p.depends}`, p.estimate && `Estimate: ${p.estimate}`, took && `Took: ${took}`,
+      s.mode !== "every-pr" && p.check.why && `Checkpoint: ${p.check.why}`, s.mode !== "every-pr" && p.check.result && `Result: ${p.check.result}`].filter(Boolean);
     const d = el("details", { open: openNow.has(p.id) || (here && !closed.has(p.id)) },
-      el("summary", {}, el("span", { className: "id", textContent: p.id }), el("span", { className: "title", textContent: p.title }),
+      el("summary", {}, el("span", { className: "id", textContent: p.id }), el("span", { className: "title", textContent: p.title }), flag(p.check),
         el("span", { className: "say", textContent: SAY[p.status] + (p.status !== "merged" && p.progress ? `, ${pct(p.progress)}` : "") })),
       el("div", { className: "inside" }, p.goal && el("p", { textContent: p.goal }), ...list("Steps", p.steps), ...list("What gets built", p.builds, "item"),
-        ...list("Checks", p.boxes), facts.length ? el("h3", { textContent: "Details" }) : null, ...facts.map((f) => el("div", { className: "facts", textContent: f })),
+        ...list("Checks", p.boxes), facts.length ? el("h3", { textContent: "Details" }) : null, ...facts.map((f) => el("div", { className: "facts", textContent: f })), mover(p),
         ...(p.report ? [el("h3", { textContent: "Report" }), el("pre", { className: "report", tabIndex: 0, textContent: p.report })] : [])));
     d.querySelector("summary").onclick = () => { if (d.open) { openNow.delete(p.id); closed.add(p.id); } else { openNow.add(p.id); closed.delete(p.id); } };
     out.push(el("div", { className: `stop ${p.status}${here ? " here" : ""}${i ? "" : " first"}${i === s.prs.length - 1 ? " last" : ""}` }, d));
@@ -199,7 +237,7 @@ function drawTurn() {
   const kids = [el("h2", { textContent: STOP[t.reason] || "Your turn" }), el("p", { textContent: t.summary })];
   items.forEach((text, i) => {
     const row = el("div", { className: "try" }, text);
-    if (tryable) {
+    if (tryable || text.startsWith("Try: ")) {
       const make = (label, cls) => el("button", { type: "button", className: cls, textContent: label, ariaPressed: "false", onclick() {
         marks[i] = marks[i] === label ? null : label; row.querySelectorAll("button").forEach((b) => b.ariaPressed = String(b.textContent === marks[i])); } });
       row.append(el("div", { className: "marks" }, make("Works", "yes"), make("Broken", "no")));
@@ -232,7 +270,7 @@ function tick() {
   if (!s) return;
   const t = Date.now() + offset, live = s.live, quiet = s.running && live?.last ? t - live.last : 0;
   $("board").className = `board${s.running ? quiet > 300e3 ? " is-quiet" : " is-live" : ""}`;
-  const doing = s.session && (s.session.kind === "manager" ? "Manager" : s.session.kind === "plan" ? "Planning" : s.session.pr);
+  const doing = s.session && (s.session.kind === "manager" ? "Manager" : s.session.kind === "plan" ? "Planning" : s.session.kind === "check" ? `Testing after ${s.session.pr}` : s.session.pr);
   $("now").textContent = !s.running ? (s.stopped ? STOP[s.stopped.reason] || "Your turn" : "The loop is not running.")
     : live?.now ? `${doing}: ${live.now.text}, ${span(t - live.now.at)}` : `${doing}: ${live ? "thinking" : "starting"}`;
   $("fresh").textContent = !s.running || !live?.last ? "" : quiet > 300e3 ? `Quiet for ${span(quiet)}. A long command may still be running.` : `Last activity ${span(quiet)} ago`;
@@ -246,10 +284,11 @@ async function load() {
     const r = await fetch("/state", { signal: AbortSignal.timeout(8000) }); if (!r.ok) throw 0;
     s = await r.json(); offset = s.now - Date.now(); $("lost").hidden = true;
     $("project").textContent = s.project; document.title = `${s.stopped ? "Your turn: " : ""}${s.project}`;
-    drawZoom(); drawRoute(); drawTurn(); drawFeed(); tick();
+    drawZoom(); drawMode(); drawRoute(); drawTurn(); drawFeed(); tick();
   } catch (e) { if (e instanceof ReferenceError || e instanceof TypeError && s) console.error(e); $("lost").hidden = false; }
   setTimeout(load, 2000);
 }
+document.querySelectorAll("#mode button").forEach((b) => b.onclick = () => saveMode({ mode: b.dataset.mode }));
 load(); setInterval(tick, 1000); addEventListener("resize", aim);
 </script>
 </body>
